@@ -64,6 +64,12 @@
 # news.swetest
 发布 [SWE-Test](https://arxiv.org/abs/2609.06229) 技术报告，研究如何通过输入预测任务评测模型发现软件漏洞的能力。
 
+# news.qwenswe
+Qwen3.8 模型卡收录了 [QwenSWEBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=QwenSWEBench) 的评测结果。我共同负责这套闭源评测数据，用于评估模型的软件工程能力。
+
+# news.cowork
+Qwen3.8 模型卡收录了 [CoWorkBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=CoWorkBench) 的评测结果。我共同负责这套闭源评测数据，用于评估智能体完成金融、法律、医疗等领域长程办公任务的能力。
+
 # news.acl
 [V-GameGym](https://aclanthology.org/2026.findings-acl.276/) 和 [Beyond Quantity](https://aclanthology.org/2026.findings-acl.768/) 发表于 Findings of ACL 2026。
 

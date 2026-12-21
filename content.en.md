@@ -64,6 +64,12 @@ We released [VibeMemBench](https://arxiv.org/abs/2609.23570) to test whether mem
 # news.swetest
 Our [SWE-Test](https://arxiv.org/abs/2609.06229) report explores how input prediction tasks can measure a model’s ability to identify software vulnerabilities.
 
+# news.qwenswe
+The Qwen3.8 model card reports results on [QwenSWEBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=QwenSWEBench), a software engineering benchmark I co-led. The evaluation data is private.
+
+# news.cowork
+The Qwen3.8 model card reports results on [CoWorkBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=CoWorkBench), a benchmark I co-led for long-horizon office tasks in fields such as finance, law, and medicine. The evaluation data is private.
+
 # news.acl
 [V-GameGym](https://aclanthology.org/2026.findings-acl.276/) and [Beyond Quantity](https://aclanthology.org/2026.findings-acl.768/) appeared in Findings of ACL 2026.
 
