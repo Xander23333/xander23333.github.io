@@ -479,7 +479,7 @@
 			}
 
 			function loadMd(url) {
-				return fetch(url).then(function (r) { return r.ok ? r.text() : ""; })
+				return fetch(url + "?v=23ada7e10c", { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; })
 					.then(parseMd).catch(function () { return {}; });
 			}
 
