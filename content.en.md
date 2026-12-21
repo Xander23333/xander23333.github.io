@@ -17,7 +17,7 @@ Selected Work
 Contact
 
 # hero.eyebrow
-Researcher · Alibaba AIDATA　|　Asker · Voyager · Builder
+Researcher · Alibaba AIDATA
 
 # hero.lead
 I’m interested in goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I turn open-ended research questions into operational definitions and design evaluations to test them.

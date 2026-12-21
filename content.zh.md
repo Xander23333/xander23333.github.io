@@ -17,7 +17,7 @@
 联系
 
 # hero.eyebrow
-研究员 (Researcher) · Alibaba AIDATA　|　提问者 · 探索者 · 构建者
+研究员 · 阿里巴巴 AIDATA
 
 # hero.lead
 我对目标自主性、具身通用性、持续学习与 RSI 感兴趣，擅长将开放式研究问题具体化，提出可操作的定义并设计相应的评测方法。
