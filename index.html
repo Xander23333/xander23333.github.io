@@ -96,13 +96,14 @@
 		}
 		h2.heading { font-size: clamp(1.6rem, 1.35rem + 0.9vw, 2.1rem); }
 
-		.content-section { margin-top: 4rem; }
+		.content-section { margin-top: 3.25rem; }
+		.hero + .content-section { margin-top: 2.25rem; }
 
 		.text-link { color: var(--accent); font-weight: 700; white-space: nowrap; }
 		.text-link:hover { color: var(--accent-deep); }
 
 		/* ---------- Hero ---------- */
-		.hero { padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+		.hero { padding-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
 		.hero__grid {
 			display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; align-items: center;
 		}
@@ -112,10 +113,6 @@
 		.hero__name { margin: 0 0 0.45rem; font-size: clamp(2.1rem, 1.7rem + 1.4vw, 3rem); }
 		.hero__eyebrow {
 			margin: 0 0 0.9rem; color: var(--muted); font-size: 1rem; font-weight: 600;
-		}
-		.hero__lead { margin: 0; max-width: var(--copy-width); font-size: 1.1rem; color: var(--muted); }
-		.hero__summary {
-			margin: 0.75rem 0 0; max-width: var(--copy-width); color: var(--muted); font-size: 1.02rem;
 		}
 		.hero__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.25rem; }
 
@@ -132,10 +129,10 @@
 		.button--secondary:hover, .button--ghost:hover { border-color: var(--accent); color: var(--accent); }
 
 		/* ---------- About ---------- */
-		.statement { max-width: var(--copy-width); }
-		.statement__lede { font-size: 1.2rem; color: var(--text); margin: 0 0 1rem; }
+		.statement { max-width: 48rem; font-size: 1.06rem; }
 		.statement p { color: var(--muted); margin: 0 0 1rem; }
-		.statement a { color: var(--accent); font-weight: 700; }
+		.statement strong { color: var(--text); font-weight: 650; }
+		.research-intro { margin-bottom: 1.85rem; }
 		.statement p:last-child { margin-bottom: 0; }
 
 		/* ---------- Research ---------- */
@@ -211,7 +208,7 @@
 			<div class="site-header__right">
 				<nav class="site-nav" aria-label="Primary">
 					<a href="#about" data-i18n="nav.about">关于</a>
-					<a href="#research" data-i18n="nav.research">研究</a>
+					<a href="#research" data-i18n="nav.research">研究兴趣</a>
 					<a href="#work" data-i18n="nav.work">代表工作</a>
 					<a href="#contact" data-i18n="nav.contact">联系</a>
 				</nav>
@@ -234,8 +231,6 @@
 					<div class="hero__content">
 						<h1 class="hero__name">徐翔 · Xander Xu</h1>
 						<p class="hero__eyebrow" data-i18n="hero.eyebrow">研究员 · 阿里巴巴 AIDATA</p>
-						<p class="hero__lead" data-i18n="hero.lead">我对目标自主性、具身通用性、持续学习与 RSI 感兴趣，擅长将开放式研究问题具体化，提出可操作的定义并设计相应的评测方法。</p>
-						<p class="hero__summary" data-i18n="hero.summary">在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，负责 Agentic Coding 方向的评测与数据工作。</p>
 						<div class="hero__actions">
 							<a href="https://scholar.google.com/citations?user=nfMgv-QAAAAJ" target="_blank"
 								class="button button--secondary">Google Scholar</a>
@@ -256,16 +251,18 @@
 					<h2 class="heading" data-i18n="about.heading">关于</h2>
 				</div>
 				<div class="statement">
-					<p class="statement__lede" data-i18n="about.lede">没有人告诉智能体该研究什么，它能自己提出一个好问题吗？</p>
-					<p data-i18n="about.p1">假如在一个虚拟世界里，重物反而落得更慢，智能体会注意到吗？它会改变物体的质量，重复实验，试着找出规律吗？在 <a href="#w-longchang">LongChang</a> 中，我们把这些行为分开考察，看看从察觉异常到自主发现，智能体在哪一步停了下来。</p>
-					<p data-i18n="about.p2">我也关心评测结果能否反映用户的真实体验。为此，我和团队访谈了开发者，分析问卷和用户反馈，并把真实软件开发中的长程任务引入评测。</p>
+					<p data-i18n="about.p1">我对目标自主性、具身通用性、持续学习与 RSI 感兴趣，擅长将开放式研究问题具体化，提出可操作的定义并设计相应的评测方法。</p>
+					<p data-i18n="about.p2">在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，负责 Agentic Coding 方向的评测与数据工作。</p>
 				</div>
 			</section>
 
 			<!-- ===== Research ===== -->
 			<section class="content-section" id="research">
 				<div class="section-heading">
-					<h2 class="heading" data-i18n="research.heading">研究</h2>
+					<h2 class="heading" data-i18n="research.heading">研究兴趣</h2>
+				</div>
+				<div class="statement research-intro">
+					<p data-i18n="research.interests">我最关心 <strong>Beyond Scaling Problems</strong>——当前范式下无法通过 Scaling 解决的关键问题。其中，我尤其关注<strong>目标自主性（Goal Autonomy）</strong>，即智能体能否像人类一样，出于好奇心等内在动机自主产生目标。我认为这将深刻影响具身通用性、持续学习和完全 RSI 的实现。</p>
 				</div>
 				<div class="theme-grid">
 					<article class="theme-card">

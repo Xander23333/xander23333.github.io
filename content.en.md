@@ -8,7 +8,7 @@
 About
 
 # nav.research
-Research
+Research Interests
 
 # nav.work
 Selected Work
@@ -19,26 +19,20 @@ Contact
 # hero.eyebrow
 Researcher · Alibaba AIDATA
 
-# hero.lead
-I’m interested in goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I turn open-ended research questions into operational definitions and design evaluations to test them.
-
-# hero.summary
-At Alibaba, I worked on Agentic Coding evaluations and data for every Qwen release from Qwen 3.5 through Qwen 4.
-
 # about.heading
 About
 
-# about.lede
-Can an agent ask a good research question when no one tells it what to investigate?
-
 # about.p1
-Imagine a world where heavier objects fall more slowly. Would an agent notice? Would it vary the mass, repeat the experiment, and try to infer a law? In [LongChang](#w-longchang), we examine where agents stop between noticing an anomaly and making a discovery.
+I’m interested in goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I turn open-ended research questions into operational definitions and design evaluations to test them.
 
 # about.p2
-I also study how well benchmark results reflect what developers experience. My colleagues and I have interviewed developers, analyzed surveys and user feedback, and built evaluations around long-running tasks in real codebases.
+At Alibaba, I worked on Agentic Coding evaluations and data for every Qwen release from Qwen 3.5 through Qwen 4.
 
 # research.heading
-Research
+Research Interests
+
+# research.interests
+I’m most interested in **Beyond Scaling Problems**, fundamental questions that scaling alone cannot solve within the current paradigm. I focus on **Goal Autonomy**. Can agents, like humans, form their own goals out of intrinsic motivations such as curiosity? I believe this ability will profoundly shape the prospects for embodied generality, continual learning, and full recursive self-improvement (RSI).
 
 # r1.h
 Can agents discover problems and keep improving?
