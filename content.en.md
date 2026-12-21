@@ -23,16 +23,16 @@ Researcher · Alibaba AIDATA
 About
 
 # about.p1
-I’m interested in goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I turn open-ended research questions into operational definitions and design evaluations to test them.
+My current research interests are goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I specialize in turning open-ended research questions into operational definitions and designing evaluations to test them.
 
 # about.interests
 I’m most interested in **Beyond Scaling Problems**, fundamental questions that scaling alone cannot solve within the current paradigm. I focus on **Goal Autonomy**. Can agents, like humans, form their own goals out of intrinsic motivations such as curiosity? I believe this ability will profoundly shape the prospects for embodied generality, continual learning, and full recursive self-improvement (RSI).
 
 # about.p2
-At Alibaba, I worked on Agentic Coding evaluations and data for every Qwen release from Qwen 3.5 through Qwen 4. I led work on [Terminal-Bench Pro](https://github.com/alibaba/terminal-bench-pro) and [QwenClawBench](https://github.com/SKYLENAGE-AI/QwenClawBench) and helped run human evaluations of long, multi-turn tasks. I also explored how to synthesize new tasks from real codebases and agent failure traces.
+At Alibaba, I worked on every Qwen release from Qwen 3.5 through Qwen 4, sharing responsibility for agentic coding evaluations and data. I was responsible for building several internal benchmarks and for generating and annotating reinforcement learning environments at scale. I also helped build Qoder’s early evaluation framework. I’m a core contributor to ROME. Before moving into AI research, I spent several years as a Java backend engineer.
 
 # news.heading
-News
+News & milestones
 
 # news.sweci
 [SWE-CI](https://arxiv.org/abs/2603.03823) was accepted to ICLR 2027.
@@ -51,6 +51,90 @@ Our [LongChang](https://arxiv.org/abs/2610.37649) preprint asks whether agents c
 
 # news.streamma
 [StreamMA](https://aclanthology.org/2026.emnlp-main.244/) was presented at EMNLP 2026 as an oral paper and received an award nomination.
+
+# news.more
+Show full timeline
+
+# news.less
+Show recent entries only
+
+# news.vibemem
+We released [VibeMemBench](https://arxiv.org/abs/2609.23570) to test whether memory helps coding agents work in real repositories.
+
+# news.swetest
+Our SWE-Test report explores how input prediction tasks can measure a model’s ability to identify software vulnerabilities.
+
+# news.acl
+[V-GameGym](https://aclanthology.org/2026.findings-acl.276/) and [Beyond Quantity](https://aclanthology.org/2026.findings-acl.768/) appeared in Findings of ACL 2026.
+
+# news.streammapre
+Our [StreamMA](https://arxiv.org/abs/2606.05158) preprint asks whether agents can spend less time waiting by sharing reasoning steps as they generate them.
+
+# news.mas
+We introduced [MAS-Algorithm](https://arxiv.org/abs/2605.05949), a workflow for agents to solve competitive programming problems together.
+
+# news.claw
+I co-led [QwenClawBench](https://github.com/SKYLENAGE-AI/QwenClawBench), a benchmark of 100 tasks that test how agents use tools.
+
+# news.swecipre
+We released [SWE-CI](https://arxiv.org/abs/2603.03823), a benchmark that uses real project histories to measure how maintainable agent-generated code is over many iterations.
+
+# news.qwen
+Alibaba released [Qwen 3.5](https://www.alibabacloud.com/blog/qwen-3-5-towards-native-multimodal-agents_602894). I shared responsibility for agentic coding evaluations and data from this release through [Qwen 4](https://www.alibabacloud.com/blog/alibaba-unveils-qwen4-max-new-ai-teammate-for-work-creativity-and-discovery_603783).
+
+# news.hle
+I worked on the computer science portion of [HLE-Verified](https://arxiv.org/abs/2602.13964), a review of the questions and answers in Humanity’s Last Exam.
+
+# news.tbpro
+We released [Terminal-Bench Pro v1.0](https://github.com/alibaba/terminal-bench-pro), a set of 400 tasks for evaluating agents in the terminal.
+
+# news.rome
+The [ROME technical report](https://arxiv.org/abs/2512.24873) was released. As a core contributor, I worked on evaluations and annotated data.
+
+# news.vgame
+Our [V-GameGym](https://arxiv.org/abs/2509.20136) preprint examines how well coding models generate visual games.
+
+# news.qoder
+[Qoder](https://blog.qoder.com/qoder-introduction) went live. I helped build its early evaluation framework.
+
+# news.aidata
+I joined **Alibaba AIDATA**, moving from Java backend engineering to evaluation and data for coding agents.
+
+# news.patent
+My co-inventors and I received a [patent for a method of generating animations](https://patents.google.com/patent/CN114037781B/en).
+
+# news.alibaba
+I joined **Alibaba** as a Java backend engineer, building tools for ticket processing and translating natural language into PromQL.
+
+# news.masters
+I earned my master’s degree in computer science and technology from **Beihang University**.
+
+# news.microsoft
+I joined **Microsoft** as a software engineering intern and worked on tuning distributed caches.
+
+# news.animation
+Our paper [Write-An-Animation](https://doi.org/10.1111/cgf.14415), on editing 3D animations with natural language, appeared in Computer Graphics Forum (Pacific Graphics 2021).
+
+# news.beihang
+I began my master’s studies at the School of Computer Science and Engineering at **Beihang University**.
+
+# news.kuaishou
+I began a research internship with **Kuaishou and Beihang University**, building a system that generates 3D animations from text.
+
+# news.bachelors
+I earned my bachelor’s degree in computer science and technology from **China University of Geosciences, Beijing**.
+
+# news.icpc
+My teams earned four bronze medals at **ACM-ICPC** regional contests in 2018 and 2019.
+
+# news.cugb
+I began studying computer science and technology at **China University of Geosciences, Beijing**.
+
+# news.noip2
+I won a second provincial first prize in **NOIP**.
+
+# news.noip1
+I won a provincial first prize in China’s **National Olympiad in Informatics in Provinces (NOIP)**.
 
 # work.heading
 Selected Work
@@ -92,19 +176,19 @@ I welcome research conversations and collaborations on agent evaluation, goal au
 **Email**: [xanderxu1998@gmail.com](mailto:xanderxu1998@gmail.com)
 
 # contact.scholar
-**Google Scholar**: [nfMgv-QAAAAJ](https://scholar.google.com/citations?user=nfMgv-QAAAAJ)
+[Google Scholar](https://scholar.google.com/citations?user=nfMgv-QAAAAJ)
 
 # contact.github
-**GitHub**: [@Xander23333](https://github.com/Xander23333)
+[GitHub](https://github.com/Xander23333)
 
 # contact.x
-**X / Twitter**: [@XuXander24218](https://x.com/XuXander24218)
+[X](https://x.com/XuXander24218)
 
 # contact.zhihu
-**Zhihu**: [xander-78-4](https://www.zhihu.com/people/xander-78-4)
+[Zhihu](https://www.zhihu.com/people/xander-78-4)
 
 # contact.xhs
-**Xiaohongshu**: [profile](https://www.xiaohongshu.com/user/profile/6746d52f000000001c018764)
+[Xiaohongshu](https://www.xiaohongshu.com/user/profile/6746d52f000000001c018764)
 
 # footer.tag
 Alibaba AIDATA · Agent Evaluation and Research

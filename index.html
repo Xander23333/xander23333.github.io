@@ -153,6 +153,27 @@
 			.news-list time { font-size: 0.84rem; }
 		}
 
+		.news-list li > span { overflow-wrap: anywhere; }
+		.news-list strong { color: var(--text); font-weight: 650; }
+		.news-toggle {
+			display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+			padding: 0.85rem 0; width: 100%; list-style: none; border: 0;
+			color: var(--accent-deep); background: transparent; cursor: pointer;
+			font: 650 0.94rem/1.5 var(--sans); scroll-margin-top: calc(var(--header-height) + 1rem);
+		}
+		.news-toggle[hidden], .news-toggle::-webkit-details-marker { display: none; }
+		.news-toggle:hover { color: var(--accent); }
+		.news-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+		.news-range { font-size: 0.86rem; color: var(--muted); font-weight: 500; }
+		.news-toggle::after {
+			content: ""; width: 0.45rem; height: 0.45rem; border: solid currentColor;
+			border-width: 0 1.5px 1.5px 0; transform: translateY(-0.1rem) rotate(45deg);
+		}
+		.news-history[open] .news-toggle::after { transform: translateY(0.1rem) rotate(225deg); }
+		.news-history[open] summary { border-bottom: 1px solid var(--line); }
+		.news-history:not([open]) .news-less, .news-history[open] .news-more { display: none; }
+		@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 		/* ---------- Selected Work ---------- */
 		.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; }
 		.work-card { overflow-wrap: anywhere; padding: 1.35rem 0 0; border-top: 1px solid var(--line-strong); }
@@ -170,15 +191,15 @@
 		/* ---------- Contact ---------- */
 		.contact { max-width: var(--copy-width); }
 		.contact__lede { color: var(--muted); margin: 0 0 1.1rem; font-size: 1.02rem; }
+		.contact__email { margin: 0 0 0.35rem; overflow-wrap: anywhere; }
+		.contact__email strong { font-weight: 650; }
 		.contact__list {
-			list-style: none; padding: 0; margin: 0;
-			display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0.55rem 1.5rem;
+			margin: 0; padding: 0; list-style: none;
+			display: flex; flex-wrap: wrap; gap: 0 1.45rem;
 		}
-		.contact__list li { overflow-wrap: anywhere; color: var(--muted); font-size: 0.98rem; }
-		.contact__list a { color: var(--accent); font-weight: 700; }
-		.contact__list a:hover { color: var(--accent-deep); }
-		@media (max-width: 620px) { .contact__list { grid-template-columns: 1fr; } }
+		.contact__list a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+		.contact a { color: var(--accent-deep); font-weight: 600; }
+		.contact a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 
 		/* ---------- Footer ---------- */
 		.site-footer { margin-top: 4rem; border-top: 1px solid var(--line); }
@@ -247,16 +268,16 @@
 					<h2 class="heading" data-i18n="about.heading">关于</h2>
 				</div>
 				<div class="statement">
-					<p data-i18n="about.p1">我对目标自主性、具身通用性、持续学习与 RSI 感兴趣，擅长将开放式研究问题具体化，提出可操作的定义并设计相应的评测方法。</p>
+					<p data-i18n="about.p1">我目前对目标自主性、具身通用性、持续学习与 RSI 感兴趣。我擅长将开放式研究问题具体化，提出可操作的定义并设计相应的评测方法。</p>
 					<p id="research" data-i18n="about.interests">我最关心 <strong>Beyond Scaling Problems</strong>——当前范式下无法通过 Scaling 解决的关键问题。其中，我尤其关注<strong>目标自主性（Goal Autonomy）</strong>，即智能体能否像人类一样，出于好奇心等内在动机自主产生目标。我认为这将深刻影响具身通用性、持续学习和完全 RSI 的实现。</p>
-					<p data-i18n="about.p2">在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，负责 Agentic Coding 方向的评测与数据工作。我主导了 <a href="https://github.com/alibaba/terminal-bench-pro" target="_blank" rel="noopener">Terminal-Bench Pro</a> 和 <a href="https://github.com/SKYLENAGE-AI/QwenClawBench" target="_blank" rel="noopener">QwenClawBench</a> 等评测基准的建设，参与长程多轮人工评测，也探索如何利用真实代码库和智能体的失败轨迹合成新任务。</p>
+					<p data-i18n="about.p2">在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，共同负责 Agentic Coding 方向的评测与数据工作。我负责了多项内部评测基准的构建，以及大量 RL 环境的合成和标注。我也参与了 Qoder 产品早期评测体系的构建。我是 ROME 的核心贡献者之一。在此之前，我担任过数年 Java 后端工程师。</p>
 				</div>
 			</section>
 
 			<!-- ===== News ===== -->
 			<section class="content-section" id="news">
 				<div class="section-heading">
-					<h2 class="heading" data-i18n="news.heading">近期动态</h2>
+					<h2 class="heading" data-i18n="news.heading">动态</h2>
 				</div>
 				<ul class="news-list">
 					<li><time datetime="2026-12">2026.12</time><span data-i18n="news.sweci"><a href="https://arxiv.org/abs/2603.03823" target="_blank" rel="noopener">SWE-CI</a> 获 ICLR 2027 录用。</span></li>
@@ -266,6 +287,44 @@
 					<li><time datetime="2026-10">2026.10</time><span data-i18n="news.longchang">发布 <a href="https://arxiv.org/abs/2610.37649" target="_blank" rel="noopener">LongChang</a> 预印本，研究智能体能否在没有任务指引的情况下发现新的物理规律。</span></li>
 					<li><time datetime="2026-10">2026.10</time><span data-i18n="news.streamma"><a href="https://aclanthology.org/2026.emnlp-main.244/" target="_blank" rel="noopener">StreamMA</a> 发表于 EMNLP 2026，入选口头报告并获奖项提名。</span></li>
 				</ul>
+				<details class="news-history" id="newsHistory">
+					<summary class="news-toggle">
+						<span class="news-more" data-i18n="news.more">展开完整时间线</span>
+						<span class="news-less" data-i18n="news.less">收起早期动态</span>
+						<span class="news-range">2013–2026</span>
+					</summary>
+					<ul class="news-list">
+						<li><time datetime="2026-09">2026.09</time><span data-i18n="news.vibemem">发布 <a href="https://arxiv.org/abs/2609.23570" target="_blank" rel="noopener">VibeMemBench</a>，在真实代码库中评测记忆系统能否帮助编程智能体完成任务。</span></li>
+						<li><time datetime="2026-09">2026.09</time><span data-i18n="news.swetest">发布 SWE-Test 技术报告，研究如何通过输入预测任务评测模型发现软件漏洞的能力。</span></li>
+						<li><time datetime="2026-07">2026.07</time><span data-i18n="news.acl"><a href="https://aclanthology.org/2026.findings-acl.276/" target="_blank" rel="noopener">V-GameGym</a> 和 <a href="https://aclanthology.org/2026.findings-acl.768/" target="_blank" rel="noopener">Beyond Quantity</a> 发表于 Findings of ACL 2026。</span></li>
+						<li><time datetime="2026-06">2026.06</time><span data-i18n="news.streammapre">发布 <a href="https://arxiv.org/abs/2606.05158" target="_blank" rel="noopener">StreamMA</a> 预印本，研究智能体能否边推理边通信，减少彼此等待的时间。</span></li>
+						<li><time datetime="2026-05">2026.05</time><span data-i18n="news.mas">发布 <a href="https://arxiv.org/abs/2605.05949" target="_blank" rel="noopener">MAS-Algorithm</a>，研究多个智能体如何协作解决算法编程题。</span></li>
+						<li><time datetime="2026-04">2026.04</time><span data-i18n="news.claw">共同负责 <a href="https://github.com/SKYLENAGE-AI/QwenClawBench" target="_blank" rel="noopener">QwenClawBench</a>，用 100 项任务评测智能体使用工具的能力。</span></li>
+						<li><time datetime="2026-03">2026.03</time><span data-i18n="news.swecipre">发布 <a href="https://arxiv.org/abs/2603.03823" target="_blank" rel="noopener">SWE-CI</a>，用真实软件项目的多轮迭代记录评测智能体生成的代码是否易于维护。</span></li>
+						<li><time datetime="2026-02">2026.02</time><span data-i18n="news.qwen"><a href="https://www.alibabacloud.com/blog/qwen-3-5-towards-native-multimodal-agents_602894" target="_blank" rel="noopener">Qwen 3.5</a> 发布。从这一版到 <a href="https://www.alibabacloud.com/blog/alibaba-unveils-qwen4-max-new-ai-teammate-for-work-creativity-and-discovery_603783" target="_blank" rel="noopener">Qwen 4</a>，我共同负责 Agentic Coding 方向的评测与数据工作。</span></li>
+						<li><time datetime="2026-02">2026.02</time><span data-i18n="news.hle">参与 <a href="https://arxiv.org/abs/2602.13964" target="_blank" rel="noopener">HLE-Verified</a>，负责计算机科学部分的评测数据。</span></li>
+						<li><time datetime="2026-01">2026.01</time><span data-i18n="news.tbpro">发布 <a href="https://github.com/alibaba/terminal-bench-pro" target="_blank" rel="noopener">Terminal-Bench Pro v1.0</a>，用 400 项任务评测智能体在终端环境中的操作能力。</span></li>
+						<li><time datetime="2025-12">2025.12</time><span data-i18n="news.rome"><a href="https://arxiv.org/abs/2512.24873" target="_blank" rel="noopener">ROME 技术报告</a> 发布。作为核心贡献者之一，我负责评测和标注数据。</span></li>
+						<li><time datetime="2025-09">2025.09</time><span data-i18n="news.vgame">发布 <a href="https://arxiv.org/abs/2509.20136" target="_blank" rel="noopener">V-GameGym</a> 预印本，用游戏生成任务评测代码模型的视觉表现。</span></li>
+						<li><time datetime="2025-08">2025.08</time><span data-i18n="news.qoder"><a href="https://blog.qoder.com/qoder-introduction" target="_blank" rel="noopener">Qoder</a> 首个版本上线。我参与了早期评测体系的构建。</span></li>
+						<li><time datetime="2025-05">2025.05</time><span data-i18n="news.aidata">转入阿里巴巴 <strong>AIDATA</strong> 团队，开始从事编程智能体的评测与数据工作。</span></li>
+						<li><time datetime="2025-05">2025.05</time><span data-i18n="news.patent">与合作者共同申请的<a href="https://patents.google.com/patent/CN114037781B/zh" target="_blank" rel="noopener">动画生成专利</a>获授权。</span></li>
+						<li><time datetime="2023-03">2023.03</time><span data-i18n="news.alibaba">加入<strong>阿里巴巴</strong>，担任 Java 后端工程师，开发智能工单系统和自然语言转 PromQL 工具。</span></li>
+						<li><time datetime="2023-01">2023.01</time><span data-i18n="news.masters">获<strong>北京航空航天大学</strong>计算机科学与技术硕士学位。</span></li>
+						<li><time datetime="2022-06">2022.06</time><span data-i18n="news.microsoft">在<strong>微软</strong>担任软件工程实习生，研究分布式缓存的参数优化。</span></li>
+						<li><time datetime="2021-10">2021.10</time><span data-i18n="news.animation"><a href="https://doi.org/10.1111/cgf.14415" target="_blank" rel="noopener">Write-An-Animation</a> 发表于 Computer Graphics Forum（Pacific Graphics 2021），研究如何用自然语言编辑三维动画。</span></li>
+						<li><time datetime="2020-09">2020.09</time><span data-i18n="news.beihang">经推免进入<strong>北京航空航天大学</strong>计算机学院攻读硕士学位。</span></li>
+						<li><time datetime="2020-08">2020.08</time><span data-i18n="news.kuaishou">在<strong>快手与北航</strong>的联合项目中担任研究实习生，开发文本驱动的三维动画生成系统。</span></li>
+						<li><time datetime="2020-06">2020.06</time><span data-i18n="news.bachelors">获<strong>中国地质大学（北京）</strong>计算机科学与技术学士学位。</span></li>
+						<li><time datetime="2019">2019</time><span data-i18n="news.icpc">2018 至 2019 年间，累计获得 4 枚 <strong>ACM-ICPC</strong> 区域赛铜牌。</span></li>
+						<li><time datetime="2016-09">2016.09</time><span data-i18n="news.cugb">进入<strong>中国地质大学（北京）</strong>，就读计算机科学与技术专业。</span></li>
+						<li><time datetime="2014">2014</time><span data-i18n="news.noip2">第二次获得全国青少年信息学奥林匹克联赛（<strong>NOIP</strong>）省一等奖。</span></li>
+						<li><time datetime="2013">2013</time><span data-i18n="news.noip1">首次获得全国青少年信息学奥林匹克联赛（<strong>NOIP</strong>）省一等奖。</span></li>
+					</ul>
+					<button class="news-toggle news-bottom" type="button" hidden>
+						<span data-i18n="news.less">收起早期动态</span>
+					</button>
+				</details>
 			</section>
 
 			<!-- ===== Selected Work ===== -->
@@ -328,13 +387,13 @@
 				</div>
 				<div class="contact">
 					<p class="contact__lede" data-i18n="contact.lede">欢迎交流目标自主性、具身通用性、持续学习、RSI 和智能体评测方面的研究与合作。</p>
+					<p class="contact__email" data-i18n="contact.email"><strong>邮箱</strong>：<a href="mailto:xanderxu1998@gmail.com" target="_blank" rel="noopener">xanderxu1998@gmail.com</a></p>
 					<ul class="contact__list">
-						<li data-i18n="contact.email"><strong>邮箱</strong>：<a href="mailto:xanderxu1998@gmail.com" target="_blank" rel="noopener">xanderxu1998@gmail.com</a></li>
-						<li data-i18n="contact.scholar"><strong>Google Scholar</strong>：<a href="https://scholar.google.com/citations?user=nfMgv-QAAAAJ" target="_blank" rel="noopener">nfMgv-QAAAAJ</a></li>
-						<li data-i18n="contact.github"><strong>GitHub</strong>：<a href="https://github.com/Xander23333" target="_blank" rel="noopener">@Xander23333</a></li>
-						<li data-i18n="contact.x"><strong>X / Twitter</strong>：<a href="https://x.com/XuXander24218" target="_blank" rel="noopener">@XuXander24218</a></li>
-						<li data-i18n="contact.zhihu"><strong>知乎</strong>：<a href="https://www.zhihu.com/people/xander-78-4" target="_blank" rel="noopener">xander-78-4</a></li>
-						<li data-i18n="contact.xhs"><strong>小红书</strong>：<a href="https://www.xiaohongshu.com/user/profile/6746d52f000000001c018764" target="_blank" rel="noopener">个人主页</a></li>
+						<li data-i18n="contact.scholar"><a href="https://scholar.google.com/citations?user=nfMgv-QAAAAJ" target="_blank" rel="noopener">Google Scholar</a></li>
+						<li data-i18n="contact.github"><a href="https://github.com/Xander23333" target="_blank" rel="noopener">GitHub</a></li>
+						<li data-i18n="contact.x"><a href="https://x.com/XuXander24218" target="_blank" rel="noopener">X</a></li>
+						<li data-i18n="contact.zhihu"><a href="https://www.zhihu.com/people/xander-78-4" target="_blank" rel="noopener">知乎</a></li>
+						<li data-i18n="contact.xhs"><a href="https://www.xiaohongshu.com/user/profile/6746d52f000000001c018764" target="_blank" rel="noopener">小红书</a></li>
 					</ul>
 				</div>
 			</section>
@@ -351,6 +410,20 @@
 
 	<script>
 		(function () {
+			// Keep six recent entries even when new milestones are prepended.
+			var recent = document.querySelector("#news > .news-list");
+			var historyPanel = document.getElementById("newsHistory");
+			var earlier = historyPanel.querySelector(".news-list");
+			while (recent.children.length > 6) earlier.prepend(recent.lastElementChild);
+			var summary = historyPanel.querySelector("summary");
+			var collapse = historyPanel.querySelector(".news-bottom");
+			collapse.hidden = false;
+			collapse.addEventListener("click", function () {
+				historyPanel.open = false;
+				summary.focus({ preventScroll: true });
+				summary.scrollIntoView({ block: "center", behavior: "instant" });
+			});
+
 			var els = document.querySelectorAll("[data-i18n]");
 			els.forEach(function (el) { el.__zh = el.innerHTML; });
 
@@ -403,7 +476,7 @@
 			}
 
 			function loadMd(url) {
-				return fetch(url + "?v=7f9cdb2f95", { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; })
+				return fetch(url + "?v=20261221-timeline1", { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; })
 					.then(parseMd).catch(function () { return {}; });
 			}
 
