@@ -125,13 +125,13 @@ RSI
 Can an agent use feedback to decide whether to change a model, its harness, or both? Across five domains, each run had a 24-hour budget. Models often improved the system in the first round but struggled to build on those gains.
 
 # w1.meta
-ICLR 2027
+Long-Horizon Coding　 ICLR 2027
 
 # w1.d
 We used continuous integration to track regressions across 100 real-world repository tasks, averaging 71 consecutive commits and 233 days of development history. In the initial evaluation, 15 of 20 models had a zero-regression rate below 25%.
 
 # w2.meta
-EMNLP 2026 Oral & Award Nomination
+Multi-Agent　 EMNLP 2026 Oral & Award Nomination
 
 # w2.d
 Our method streams individual reasoning steps so downstream agents can start working sooner. Across eight math, science, and programming benchmarks, the three models gained 1.5 to 7.3 percentage points in average accuracy over serial communication while reducing end-to-end latency.
