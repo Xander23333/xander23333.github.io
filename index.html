@@ -180,7 +180,9 @@
 		.work-card__meta {
 			margin-bottom: 0.5rem; color: var(--muted); font-size: 0.9rem; font-weight: 600;
 		}
-		.work-card__meta .venue { color: var(--accent); }
+		.work-card__meta .venue {
+			color: var(--accent); display: flex; flex-wrap: wrap; gap: 0.25rem 2rem;
+		}
 		.work-card h3 { font-size: 1.12rem; margin-bottom: 0.5rem; }
 		.work-card p { color: var(--muted); margin: 0 0 0.7rem; font-size: 1rem; }
 		.work-card__links { display: flex; flex-wrap: wrap; gap: 0.9rem; }
@@ -339,7 +341,7 @@
 					</article>
 
 					<article class="work-card" id="w-sweci">
-						<div class="work-card__meta"><span class="venue" data-i18n="w1.meta">Long-Horizon Coding　 ICLR 2027</span></div>
+						<div class="work-card__meta"><span class="venue" data-i18n="w1.meta"><span>Long-Horizon Coding</span><span>ICLR 2027</span></span></div>
 						<h3>SWE-CI · Evaluating Agent Capabilities in Maintaining Codebases via Continuous Integration</h3>
 						<p data-i18n="w1.d">我们用持续集成（CI）追踪多轮开发中的功能回归。100 项真实代码库任务平均覆盖 71 次连续提交和 233 天开发历史。首次评测的 20 个模型中，15 个模型的零回归率低于 25%。</p>
 						<div class="work-card__links">
@@ -349,7 +351,7 @@
 					</article>
 
 					<article class="work-card" id="w-streamma">
-						<div class="work-card__meta"><span class="venue" data-i18n="w2.meta">Multi-Agent　 EMNLP 2026 Oral &amp; Award Nomination</span></div>
+						<div class="work-card__meta"><span class="venue" data-i18n="w2.meta"><span>Multi-Agent</span><span>EMNLP 2026 Oral &amp; Award Nomination</span></span></div>
 						<h3>StreamMA · Streaming Communication in Multi-Agent Reasoning</h3>
 						<p data-i18n="w2.d">我们提出推理步骤级的流式通信机制，让上下游智能体并行推理。在数学、科学和编程领域的 8 项评测中，3 个模型的平均准确率较串行通信提升了 1.5 至 7.3 个百分点，端到端延迟也有所降低。</p>
 						<div class="work-card__links">
@@ -426,7 +428,15 @@
 			function parseMd(text) {
 				var map = {}, key = null, buf = [];
 				function flush() {
-					if (key) map[key] = mdInline(buf.join(" ").replace(/\s+/g, " ").trim());
+					if (!key) return;
+					var raw = buf.join(" ").trim();
+					if (key === "w1.meta" || key === "w2.meta") {
+						map[key] = raw.split(/\s*\u3000\s*/).map(function (part) {
+							return "<span>" + mdInline(part) + "</span>";
+						}).join("");
+					} else {
+						map[key] = mdInline(raw.replace(/\s+/g, " "));
+					}
 				}
 				text.split(/\r?\n/).forEach(function (line) {
 					var m = line.match(/^#\s+(.+?)\s*$/);
