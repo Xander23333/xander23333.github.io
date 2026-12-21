@@ -7,11 +7,11 @@
 # nav.about
 关于
 
-# nav.research
-研究兴趣
+# nav.news
+动态
 
 # nav.work
-代表工作
+代表作
 
 # nav.contact
 联系
@@ -25,44 +25,35 @@
 # about.p1
 我对目标自主性、具身通用性、持续学习与 RSI 感兴趣，擅长将开放式研究问题具体化，提出可操作的定义并设计相应的评测方法。
 
-# about.p2
-在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，负责 Agentic Coding 方向的评测与数据工作。
-
-# research.heading
-研究兴趣
-
-# research.interests
+# about.interests
 我最关心 **Beyond Scaling Problems**——当前范式下无法通过 Scaling 解决的关键问题。其中，我尤其关注**目标自主性（Goal Autonomy）**，即智能体能否像人类一样，出于好奇心等内在动机自主产生目标。我认为这将深刻影响具身通用性、持续学习和完全 RSI 的实现。
 
-# r1.h
-智能体能自主发现问题并持续改进吗？
+# about.p2
+在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，负责 Agentic Coding 方向的评测与数据工作。我主导了 [Terminal-Bench Pro](https://github.com/alibaba/terminal-bench-pro) 和 [QwenClawBench](https://github.com/SKYLENAGE-AI/QwenClawBench) 等评测基准的建设，参与长程多轮人工评测，也探索如何利用真实代码库和智能体的失败轨迹合成新任务。
 
-# r1.p
-我关注智能体如何在开放环境中形成自己的目标、设计实验，以及能否根据实验反馈，持续改进模型和智能体运行框架（Harness）。
+# news.heading
+近期动态
 
-# r1.related
-[LongChang](#w-longchang) · [CoEvoBench](#w-coevobench)
+# news.sweci
+[SWE-CI](https://arxiv.org/abs/2603.03823) 获 ICLR 2027 录用。
 
-# r2.h
-智能体能长期维护真实代码库吗？
+# news.hinge
+发布 [Hinge](https://arxiv.org/abs/2612.23859) 预印本，研究长程软件工程任务中的上下文压缩与信用分配。
 
-# r2.p
-在真实项目中，需求不断变化。智能体实现新功能时，能否保留之前的功能？我研究如何用持续集成追踪每次变更，并通过执行轨迹定位回归的原因。
+# news.cua
+发布 [Rethinking Vision in Computer-Use Agents](https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action) 预印本，探索如何将视觉感知与行动解耦。
 
-# r2.related
-[SWE-CI](#w-sweci) · [Terminal-Bench Pro](#w-tbpro) · [QwenQoderBench](#w-qoderbench)
+# news.coevobench
+发布 [CoEvoBench](https://arxiv.org/abs/2611.27116) 预印本，研究智能体能否自主驱动 Model 和 Harness 协同进化。
 
-# r3.h
-多个智能体应该在何时交换信息？
+# news.longchang
+发布 [LongChang](https://arxiv.org/abs/2610.37649) 预印本，研究智能体能否在没有任务指引的情况下发现新的物理规律。
 
-# r3.p
-下游智能体需要等待上游完成全部推理吗？我关注通信时机对推理准确率、端到端延迟和错误传播的影响。
-
-# r3.related
-[StreamMA](#w-streamma)
+# news.streamma
+[StreamMA](https://aclanthology.org/2026.emnlp-main.244/) 发表于 EMNLP 2026，入选口头报告并获奖项提名。
 
 # work.heading
-代表性研究与项目
+代表作
 
 # work.full
 全部论文 ↗
@@ -90,45 +81,6 @@ EMNLP 2026 Oral & Award Nomination · 共同通讯
 
 # w2.d
 我们提出推理步骤级的流式通信机制，让上下游智能体并行推理。在数学、科学和编程领域的 8 项评测中，3 个模型的平均准确率较串行通信提升了 1.5 至 7.3 个百分点，端到端延迟也有所降低。
-
-# w4.meta
-Benchmark · 项目负责人
-
-# w4.d
-在真实终端环境中评测智能体执行复杂任务的能力，重点解决任务规模与数据污染问题。
-
-# w5.meta
-Benchmark · 项目负责人
-
-# w5.d
-面向 Qwen 系列模型的工具调用评测，覆盖跨领域、多轮次的任务。
-
-# w3.meta
-技术报告 · 核心贡献者
-
-# w3.d
-在开放的智能体学习生态中构建 ROME 模型。我负责 Terminal-Bench 方向的评测与 RL 数据。
-
-# w6.meta
-Benchmark · 核心贡献者
-
-# w6.d
-我们对 Humanity’s Last Exam 的题目进行系统校验和修订。我负责计算机科学方向的数据工作。
-
-# vgame.meta
-Findings of ACL 2026 · 共同作者
-
-# vgame.d
-代码模型生成的游戏能运行，画面和交互是否也符合预期？我们从真实代码仓库中构建任务，在可交互的沙盒中评测视觉效果和交互功能。
-
-# w7.meta
-Benchmark · 参与建设
-
-# w7.d
-我参与了 QwenQoderBench 的建设，用于评测 Coding Agent 在软件开发任务中的表现。
-
-# work.note
-更多论文可在 [Google Scholar](https://scholar.google.com/citations?user=nfMgv-QAAAAJ) 查看。我的论文署名为 Xander Xu 或 Xiang Xu。
 
 # contact.heading
 联系

@@ -7,8 +7,8 @@
 # nav.about
 About
 
-# nav.research
-Research Interests
+# nav.news
+News
 
 # nav.work
 Selected Work
@@ -25,44 +25,35 @@ About
 # about.p1
 I’m interested in goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I turn open-ended research questions into operational definitions and design evaluations to test them.
 
-# about.p2
-At Alibaba, I worked on Agentic Coding evaluations and data for every Qwen release from Qwen 3.5 through Qwen 4.
-
-# research.heading
-Research Interests
-
-# research.interests
+# about.interests
 I’m most interested in **Beyond Scaling Problems**, fundamental questions that scaling alone cannot solve within the current paradigm. I focus on **Goal Autonomy**. Can agents, like humans, form their own goals out of intrinsic motivations such as curiosity? I believe this ability will profoundly shape the prospects for embodied generality, continual learning, and full recursive self-improvement (RSI).
 
-# r1.h
-Can agents discover problems and keep improving?
+# about.p2
+At Alibaba, I worked on Agentic Coding evaluations and data for every Qwen release from Qwen 3.5 through Qwen 4. I led work on [Terminal-Bench Pro](https://github.com/alibaba/terminal-bench-pro) and [QwenClawBench](https://github.com/SKYLENAGE-AI/QwenClawBench) and helped run human evaluations of long, multi-turn tasks. I also explored how to synthesize new tasks from real codebases and agent failure traces.
 
-# r1.p
-I study how agents form goals and design experiments in open-ended environments. Can they use experimental feedback to keep improving both the model and its harness?
+# news.heading
+News
 
-# r1.related
-[LongChang](#w-longchang) · [CoEvoBench](#w-coevobench)
+# news.sweci
+[SWE-CI](https://arxiv.org/abs/2603.03823) was accepted to ICLR 2027.
 
-# r2.h
-Can agents maintain a codebase over time?
+# news.hinge
+Our [Hinge](https://arxiv.org/abs/2612.23859) preprint studies credit assignment across context compaction boundaries in long-horizon software tasks.
 
-# r2.p
-Requirements change. Can an agent add a feature without breaking the ones it built earlier? I use continuous integration to track changes across iterations and study execution traces to understand regressions.
+# news.cua
+Our preprint [Rethinking Vision in Computer-Use Agents](https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action) explores how to decouple perception from action.
 
-# r2.related
-[SWE-CI](#w-sweci) · [Terminal-Bench Pro](#w-tbpro) · [QwenQoderBench](#w-qoderbench)
+# news.coevobench
+Our [CoEvoBench](https://arxiv.org/abs/2611.27116) preprint asks whether agents can improve a model and its harness together.
 
-# r3.h
-When should agents share information?
+# news.longchang
+Our [LongChang](https://arxiv.org/abs/2610.37649) preprint asks whether agents can discover new physical laws through free exploration.
 
-# r3.p
-Does one agent need to finish reasoning before the next can begin? I study how the timing of communication affects accuracy, end-to-end latency, and the spread of errors.
-
-# r3.related
-[StreamMA](#w-streamma)
+# news.streamma
+[StreamMA](https://aclanthology.org/2026.emnlp-main.244/) was presented at EMNLP 2026 as an oral paper and received an award nomination.
 
 # work.heading
-Selected Research and Projects
+Selected Work
 
 # work.full
 All papers ↗
@@ -90,45 +81,6 @@ EMNLP 2026 Oral & Award Nomination · Co-corresponding author
 
 # w2.d
 Our method streams individual reasoning steps so downstream agents can start working sooner. Across eight math, science, and programming benchmarks, the three models gained 1.5 to 7.3 percentage points in average accuracy over serial communication while reducing end-to-end latency.
-
-# w4.meta
-Benchmark · Project lead
-
-# w4.d
-A benchmark for agents working in real terminal environments, with a focus on scaling task coverage and limiting data contamination.
-
-# w5.meta
-Benchmark · Project lead
-
-# w5.d
-A benchmark for evaluating how Qwen models use tools across domains and multiple turns.
-
-# w3.meta
-Technical report · Core contributor
-
-# w3.d
-We built ROME in an open agentic learning ecosystem. I was responsible for Terminal-Bench evaluations and RL data.
-
-# w6.meta
-Benchmark · Core contributor
-
-# w6.d
-We verified and revised questions from Humanity’s Last Exam. I was responsible for the computer science data.
-
-# vgame.meta
-Findings of ACL 2026 · Co-author
-
-# vgame.d
-A generated game runs, but does it look and respond as intended? We built tasks from real repositories and evaluated visual output and interactions in a sandbox.
-
-# w7.meta
-Benchmark · Contributor
-
-# w7.d
-I contributed to QwenQoderBench, which evaluates coding agents on software development tasks.
-
-# work.note
-I publish as Xander Xu and Xiang Xu. See [Google Scholar](https://scholar.google.com/citations?user=nfMgv-QAAAAJ) for the full list.
 
 # contact.heading
 Contact
