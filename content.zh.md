@@ -29,10 +29,10 @@
 我最关心 **Beyond Scaling Problems**——当前范式下无法通过 Scaling 解决的关键问题。其中，我尤其关注**目标自主性（Goal Autonomy）**，即智能体能否像人类一样，出于好奇心等内在动机自主产生目标。我认为这将深刻影响具身通用性、持续学习和完全 RSI 的实现。
 
 # about.p2
-在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，共同负责 Agentic Coding 方向的评测与数据工作。我负责了多项内部评测基准的构建，以及大量 RL 环境的合成和标注。我也参与了 Qoder 产品早期评测体系的构建。我同时是 [ROME](https://arxiv.org/abs/2512.24873) 的核心贡献者之一。在此之前，我担任过数年 Java 后端工程师。在学生时期，我参加过多次编程竞赛。
+在阿里巴巴，我深度参与了 Qwen 3.5 至 Qwen 4 的迭代，共同负责 Agentic Coding 方向的评测与数据工作。我也参与了 Qoder 产品早期评测体系的构建，同时是 [ROME](https://arxiv.org/abs/2512.24873) 的核心贡献者之一。我负责了多项内部评测基准的构建，以及各类 RL 环境的合成和标注。在此之前，我担任过数年 Java 后端工程师。在学生时期，我参加过多次编程竞赛。
 
 # about.p3
-另外，我是个单机游戏爱好者，有只狼、黑神话、影之刃零的PS白金奖杯，喜欢戴森球和幸福工厂。
+另外，我是个单机游戏爱好者，我有只狼、黑神话悟空、影之刃零的PS白金奖杯，除此之外我也喜欢戴森球和幸福工厂。
 
 # news.heading
 动态
@@ -68,7 +68,7 @@
 发布 [SWE-Test](https://arxiv.org/abs/2609.06229) 技术报告，研究如何通过输入预测任务评测模型发现软件漏洞的能力。
 
 # news.qwenswe
-Qwen3.8 模型卡收录了 [QwenSWEBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=QwenSWEBench) 的评测结果。我共同负责这套闭源评测数据，用于评估模型的软件工程能力。
+Qwen3.8 模型卡收录了 [QwenSWEBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=QwenSWEBench) 的评测结果。我共同负责这套闭源评测数据，基于内部仓库数据评估模型的软件工程能力。
 
 # news.cowork
 Qwen3.8 模型卡收录了 [CoWorkBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=CoWorkBench) 的评测结果。我共同负责这套闭源评测数据，用于评估智能体完成金融、法律、医疗等领域长程办公任务的能力。
@@ -98,7 +98,7 @@ Qwen3.8 模型卡收录了 [CoWorkBench](https://huggingface.co/Qwen/Qwen3.8-2.4
 发布 [Terminal-Bench Pro v1.0](https://github.com/alibaba/terminal-bench-pro)，用 400 项任务评测智能体在终端环境中的操作能力。
 
 # news.rome
-[ROME 技术报告](https://arxiv.org/abs/2512.24873) 发布。作为核心贡献者之一，我负责 Terminal Bench 的评测和 RL 数据。
+[ROME 技术报告](https://arxiv.org/abs/2512.24873) 发布。作为核心贡献者之一，我负责 Terminal Bench 方向的评测和 RL 数据。
 
 # news.vgame
 发布 [V-GameGym](https://arxiv.org/abs/2509.20136) 预印本，用游戏生成任务评测代码模型的视觉表现。
