@@ -20,88 +20,127 @@ Contact
 Researcher · Alibaba AIDATA　|　Asker · Voyager · Builder
 
 # hero.lead
-I work on evaluation and data — abstracting the complex, long-horizon, environment-interactive tasks of the real world into reproducible benchmarks that define the capability frontier of models and agents, then using high-quality data to push that frontier outward.
+I’m interested in goal autonomy, embodied generality, continual learning, and recursive self-improvement (RSI). I turn open-ended research questions into operational definitions and design evaluations to test them.
 
 # hero.summary
-Focused on Agentic & Coding evaluation and data for foundation models, while exploring the next paradigm of intelligence.
+At Alibaba, I worked on Agentic Coding evaluations and data for every Qwen release from Qwen 3.5 through Qwen 4.
 
 # about.heading
 About
 
 # about.lede
-I am a researcher at Alibaba, focused on Agentic & Coding evaluation and data for foundation models.
+Can an agent ask a good research question when no one tells it what to investigate?
 
 # about.p1
-I believe that only problems which can be clearly defined and verified can truly be solved. Evaluation is not just a business metric, but the compass of AI — it decides where we head, and how we judge whether we are making progress.
+Imagine a world where heavier objects fall more slowly. Would an agent notice? Would it vary the mass, repeat the experiment, and try to infer a law? In [LongChang](#w-longchang), we examine where agents stop between noticing an anomaly and making a discovery.
 
 # about.p2
-I also believe that data is to AI what lived experience is to a person — intelligence does not emerge from a junk pile; high-quality data determines high-quality intelligence. My work is to abstract and sample real, complex user tasks into reproducible evaluations that observe and define the capability frontier, then to construct high-quality training data that pushes it outward.
+I also study how well benchmark results reflect what developers experience. My colleagues and I have interviewed developers, analyzed surveys and user feedback, and built evaluations around long-running tasks in real codebases.
 
 # research.heading
 Research
 
 # r1.h
-Where is the boundary of the current paradigm of intelligence?
+Can agents discover problems and keep improving?
 
 # r1.p
-What problems can the current paradigm never truly solve? And how can a model evolve itself? This is my newest — and biggest — interest; for now I have only surveys and leads (early exploration: EvoTrainer).
+I study how agents form goals and design experiments in open-ended environments. Can they use experimental feedback to keep improving both the model and its harness?
 
 # r1.related
-**Related work**: in progress, no mature output yet.
+[LongChang](#w-longchang) · [CoEvoBench](#w-coevobench)
 
 # r2.h
-How do we evaluate agents in real production environments?
+Can agents maintain a codebase over time?
 
 # r2.p
-Real-world software engineering is far more than "functional correctness." I focus on agents' long-horizon ability in real codebases, on non-functional metrics such as architectural and stylistic consistency, readability, and maintainability — and on extending this to vision/front-end and to broader domains such as medicine, law, and finance.
+Requirements change. Can an agent add a feature without breaking the ones it built earlier? I use continuous integration to track changes across iterations and study execution traces to understand regressions.
 
 # r2.related
-**Related work**: [SWE-CI](#w-sweci) · [Terminal-Bench-Pro](#w-tbpro) · [QwenClawBench](#w-qwenclawbench) · [QoderBench](#w-qoderbench) · [Let it flow / ROME](#w-letitflow)
+[SWE-CI](#w-sweci) · [Terminal-Bench Pro](#w-tbpro) · [QwenQoderBench](#w-qoderbench)
 
 # r3.h
-What are the mechanisms and limits of multi-agent collaboration?
+When should agents share information?
 
 # r3.p
-When multiple agents collaborate, how should communication and reasoning be organized? Does multi-agent have its own "Mythical Man-Month"? I study communication and coordination in multi-agent reasoning.
+Does one agent need to finish reasoning before the next can begin? I study how the timing of communication affects accuracy, end-to-end latency, and the spread of errors.
 
 # r3.related
-**Related work**: [StreamMA](#w-streamma)
+[StreamMA](#w-streamma)
 
 # work.heading
-Selected Work
+Selected Research and Projects
 
 # work.full
-Full publication list ↗
+All papers ↗
+
+# longchang.meta
+AutoResearch · Co-corresponding author
+
+# longchang.d
+We changed the laws of physics in simulated worlds and let agents explore without a task. Of 12 models, only GPT-6-Astra discovered any altered laws, with a discovery rate of 16.7%. Agents often noticed anomalies but rarely designed experiments to test their hypotheses.
+
+# coevobench.meta
+RSI · Co-corresponding author
+
+# coevobench.d
+Can an agent use feedback to decide whether to change a model, its harness, or both? Across five domains, each run had a 24-hour budget. Models often improved the system in the first round but struggled to build on those gains.
+
+# w1.meta
+ICLR 2027 · Co-first author
 
 # w1.d
-The first benchmark to evaluate agents' ability to maintain real codebases using continuous-integration signal; it exposes how often agents regress across iterative rounds. (co-first author)
+We used continuous integration to track regressions across 100 real-world repository tasks, averaging 71 consecutive commits and 233 days of development history. In the initial evaluation, 15 of 20 models had a zero-regression rate below 25%.
+
+# w2.meta
+EMNLP 2026 Oral & Award Nomination · Co-corresponding author
 
 # w2.d
-Streaming communication in multi-agent reasoning, so coordination cost does not erase the benefit of more agents. (co-corresponding author)
+Our method streams individual reasoning steps so downstream agents can start working sooner. Across eight math, science, and programming benchmarks, the three models gained 1.5 to 7.3 percentage points in average accuracy over serial communication while reducing end-to-end latency.
 
-# w3.d
-Technical report on building the ROME model within an open agentic learning ecosystem. I served as a core contributor, responsible for evaluation and annotation data.
+# w4.meta
+Benchmark · Project lead
 
 # w4.d
-A next-generation agent benchmark grounded in real terminal environments, with systematic upgrades in scale and contamination control. (project lead)
+A benchmark for agents working in real terminal environments, with a focus on scaling task coverage and limiting data contamination.
+
+# w5.meta
+Benchmark · Project lead
 
 # w5.d
-A benchmark targeting tool-use capabilities of the Qwen model family, covering multi-domain and multi-turn tool-use scenarios. (project lead)
+A benchmark for evaluating how Qwen models use tools across domains and multiple turns.
+
+# w3.meta
+Technical report · Core contributor
+
+# w3.d
+We built ROME in an open agentic learning ecosystem. I was responsible for Terminal-Bench evaluations and RL data.
+
+# w6.meta
+Benchmark · Core contributor
 
 # w6.d
-Systematic verification and structured revision of Humanity's Last Exam to make frontier-capability evaluation more trustworthy. (core contributor)
+We verified and revised questions from Humanity’s Last Exam. I was responsible for the computer science data.
+
+# vgame.meta
+Findings of ACL 2026 · Co-author
+
+# vgame.d
+A generated game runs, but does it look and respond as intended? We built tasks from real repositories and evaluated visual output and interactions in a sandbox.
+
+# w7.meta
+Benchmark · Contributor
 
 # w7.d
-A code-agent benchmark for the Qoder product, used to continuously track and regress product capability. (core contributor)
+I contributed to QwenQoderBench, which evaluates coding agents on software development tasks.
 
 # work.note
-Other open-source / in flight: V-GameGym, MAS-Algorithm, EvoTrainer　·　published as Xander Xu / Xiang Xu.
+I publish as Xander Xu and Xiang Xu. See [Google Scholar](https://scholar.google.com/citations?user=nfMgv-QAAAAJ) for the full list.
 
 # contact.heading
 Contact
 
 # contact.lede
-Happy to chat about evaluation, data, agents, or the next paradigm of intelligence. Open to collaboration and interesting questions.
+I welcome research conversations and collaborations on agent evaluation, goal autonomy, embodied intelligence, continual learning, and RSI.
 
 # contact.email
 **Email**: [xanderxu1998@gmail.com](mailto:xanderxu1998@gmail.com)
@@ -122,4 +161,4 @@ Happy to chat about evaluation, data, agents, or the next paradigm of intelligen
 **Xiaohongshu**: [profile](https://www.xiaohongshu.com/user/profile/6746d52f000000001c018764)
 
 # footer.tag
-Researcher @ Alibaba AIDATA · Agentic & Coding evaluation and data for foundation models
+Alibaba AIDATA · Agent Evaluation and Research
