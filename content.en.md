@@ -29,10 +29,10 @@ My current research interests are goal autonomy, embodied generality, continual 
 I’m most interested in **Beyond Scaling Problems**, fundamental questions that scaling alone cannot solve within the current paradigm. I focus on **Goal Autonomy**. Can agents, like humans, form their own goals out of intrinsic motivations such as curiosity? I believe this ability will profoundly shape the prospects for embodied generality, continual learning, and full recursive self-improvement (RSI).
 
 # about.p2
-At Alibaba, I worked on every Qwen release from Qwen 3.5 through Qwen 4, sharing responsibility for agentic coding evaluations and data. I was responsible for building several internal benchmarks and for generating and annotating reinforcement learning environments at scale. I also helped build Qoder’s early evaluation framework. I’m a core contributor to [ROME](https://arxiv.org/abs/2512.24873). Before that, I spent several years as a Java backend engineer and participated in multiple programming competitions as a student.
+At Alibaba, I worked on every Qwen release from Qwen 3.5 through Qwen 4, sharing responsibility for agentic coding evaluations and data. I was responsible for building several internal benchmarks and for generating and annotating reinforcement learning environments at scale. I also helped build Qoder’s early evaluation framework. I’m also one of the core contributors to [ROME](https://arxiv.org/abs/2512.24873). Before that, I worked as a Java backend engineer for several years. As a student, I participated in multiple programming competitions.
 
 # about.p3
-Outside research, I’m a single-player game enthusiast. I’ve earned PlayStation Platinum Trophies in *Sekiro: Shadows Die Twice*, *Black Myth: Wukong*, and *Phantom Blade Zero*. I also enjoy building and automation games such as *Dyson Sphere Program* and *Satisfactory*.
+Additionally, I’m a single-player game enthusiast. I have PlayStation Platinum Trophies in *Sekiro: Shadows Die Twice*, *Black Myth: Wukong*, and *Phantom Blade Zero*. Besides that, I also really enjoy *Dyson Sphere Program* and *Satisfactory*.
 
 # news.heading
 News & milestones
