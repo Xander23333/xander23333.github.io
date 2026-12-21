@@ -53,7 +53,7 @@
 [StreamMA](https://aclanthology.org/2026.emnlp-main.244/) 发表于 EMNLP 2026，入选口头报告并获奖项提名。
 
 # news.more
-展开完整时间线
+展开全部动态
 
 # news.less
 收起早期动态
@@ -89,52 +89,13 @@
 发布 [Terminal-Bench Pro v1.0](https://github.com/alibaba/terminal-bench-pro)，用 400 项任务评测智能体在终端环境中的操作能力。
 
 # news.rome
-[ROME 技术报告](https://arxiv.org/abs/2512.24873) 发布。作为核心贡献者之一，我负责评测和标注数据。
+[ROME 技术报告](https://arxiv.org/abs/2512.24873) 发布。作为核心贡献者之一，我负责 Terminal Bench 的评测和 RL 数据。
 
 # news.vgame
 发布 [V-GameGym](https://arxiv.org/abs/2509.20136) 预印本，用游戏生成任务评测代码模型的视觉表现。
 
 # news.qoder
 [Qoder](https://blog.qoder.com/qoder-introduction) 首个版本上线。我参与了早期评测体系的构建。
-
-# news.aidata
-转入阿里巴巴 **AIDATA** 团队，开始从事编程智能体的评测与数据工作。
-
-# news.patent
-与合作者共同申请的[动画生成专利](https://patents.google.com/patent/CN114037781B/zh)获授权。
-
-# news.alibaba
-加入**阿里巴巴**，担任 Java 后端工程师，开发智能工单系统和自然语言转 PromQL 工具。
-
-# news.masters
-获**北京航空航天大学**计算机科学与技术硕士学位。
-
-# news.microsoft
-在**微软**担任软件工程实习生，研究分布式缓存的参数优化。
-
-# news.animation
-[Write-An-Animation](https://doi.org/10.1111/cgf.14415) 发表于 Computer Graphics Forum（Pacific Graphics 2021），研究如何用自然语言编辑三维动画。
-
-# news.beihang
-经推免进入**北京航空航天大学**计算机学院攻读硕士学位。
-
-# news.kuaishou
-在**快手与北航**的联合项目中担任研究实习生，开发文本驱动的三维动画生成系统。
-
-# news.bachelors
-获**中国地质大学（北京）**计算机科学与技术学士学位。
-
-# news.icpc
-2018 至 2019 年间，累计获得 4 枚 **ACM-ICPC** 区域赛铜牌。
-
-# news.cugb
-进入**中国地质大学（北京）**，就读计算机科学与技术专业。
-
-# news.noip2
-第二次获得全国青少年信息学奥林匹克联赛（**NOIP**）省一等奖。
-
-# news.noip1
-首次获得全国青少年信息学奥林匹克联赛（**NOIP**）省一等奖。
 
 # work.heading
 代表作

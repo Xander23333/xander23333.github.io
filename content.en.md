@@ -53,7 +53,7 @@ Our [LongChang](https://arxiv.org/abs/2610.37649) preprint asks whether agents c
 [StreamMA](https://aclanthology.org/2026.emnlp-main.244/) was presented at EMNLP 2026 as an oral paper and received an award nomination.
 
 # news.more
-Show full timeline
+Show all updates
 
 # news.less
 Show recent entries only
@@ -89,52 +89,13 @@ I worked on the computer science portion of [HLE-Verified](https://arxiv.org/abs
 We released [Terminal-Bench Pro v1.0](https://github.com/alibaba/terminal-bench-pro), a set of 400 tasks for evaluating agents in the terminal.
 
 # news.rome
-The [ROME technical report](https://arxiv.org/abs/2512.24873) was released. As a core contributor, I worked on evaluations and annotated data.
+The [ROME technical report](https://arxiv.org/abs/2512.24873) was released. As a core contributor, I was responsible for Terminal Bench evaluations and RL data.
 
 # news.vgame
 Our [V-GameGym](https://arxiv.org/abs/2509.20136) preprint examines how well coding models generate visual games.
 
 # news.qoder
 [Qoder](https://blog.qoder.com/qoder-introduction) went live. I helped build its early evaluation framework.
-
-# news.aidata
-I joined **Alibaba AIDATA**, moving from Java backend engineering to evaluation and data for coding agents.
-
-# news.patent
-My co-inventors and I received a [patent for a method of generating animations](https://patents.google.com/patent/CN114037781B/en).
-
-# news.alibaba
-I joined **Alibaba** as a Java backend engineer, building tools for ticket processing and translating natural language into PromQL.
-
-# news.masters
-I earned my master’s degree in computer science and technology from **Beihang University**.
-
-# news.microsoft
-I joined **Microsoft** as a software engineering intern and worked on tuning distributed caches.
-
-# news.animation
-Our paper [Write-An-Animation](https://doi.org/10.1111/cgf.14415), on editing 3D animations with natural language, appeared in Computer Graphics Forum (Pacific Graphics 2021).
-
-# news.beihang
-I began my master’s studies at the School of Computer Science and Engineering at **Beihang University**.
-
-# news.kuaishou
-I began a research internship with **Kuaishou and Beihang University**, building a system that generates 3D animations from text.
-
-# news.bachelors
-I earned my bachelor’s degree in computer science and technology from **China University of Geosciences, Beijing**.
-
-# news.icpc
-My teams earned four bronze medals at **ACM-ICPC** regional contests in 2018 and 2019.
-
-# news.cugb
-I began studying computer science and technology at **China University of Geosciences, Beijing**.
-
-# news.noip2
-I won a second provincial first prize in **NOIP**.
-
-# news.noip1
-I won a provincial first prize in China’s **National Olympiad in Informatics in Provinces (NOIP)**.
 
 # work.heading
 Selected Work
