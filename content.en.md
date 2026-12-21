@@ -29,10 +29,10 @@ My current research interests are goal autonomy, embodied generality, continual 
 I’m most interested in **Beyond Scaling Problems**, fundamental questions that scaling alone cannot solve within the current paradigm. I focus on **Goal Autonomy**. Can agents, like humans, form their own goals out of intrinsic motivations such as curiosity? I believe this ability will profoundly shape the prospects for embodied generality, continual learning, and full recursive self-improvement (RSI).
 
 # about.p2
-At Alibaba, I worked on every Qwen release from Qwen 3.5 through Qwen 4, sharing responsibility for agentic coding evaluations and data. I was responsible for building several internal benchmarks and for generating and annotating reinforcement learning environments at scale. I also helped build Qoder’s early evaluation framework. I’m also one of the core contributors to [ROME](https://arxiv.org/abs/2512.24873). Before that, I worked as a Java backend engineer for several years. As a student, I participated in multiple programming competitions.
+At Alibaba, I was closely involved in developing Qwen from version 3.5 through 4, sharing responsibility for agentic coding evaluations and data. I also helped build Qoder’s early evaluation framework and am a core contributor to [ROME](https://arxiv.org/abs/2512.24873). I built several internal benchmarks and was responsible for generating and annotating a variety of reinforcement learning environments. Before joining Alibaba, I spent several years as a Java backend engineer. As a student, I competed in several programming contests.
 
 # about.p3
-Additionally, I’m a single-player game enthusiast. I have PlayStation Platinum Trophies in *Sekiro: Shadows Die Twice*, *Black Myth: Wukong*, and *Phantom Blade Zero*. Besides that, I also really enjoy *Dyson Sphere Program* and *Satisfactory*.
+I’m a big fan of single-player games. I’ve earned PlayStation Platinum Trophies in *Sekiro: Shadows Die Twice*, *Black Myth: Wukong*, and *Phantom Blade Zero*. I also enjoy *Dyson Sphere Program* and *Satisfactory*.
 
 # news.heading
 News & milestones
@@ -68,7 +68,7 @@ We released [VibeMemBench](https://arxiv.org/abs/2609.23570) to test whether mem
 Our [SWE-Test](https://arxiv.org/abs/2609.06229) report explores how input prediction tasks can measure a model’s ability to identify software vulnerabilities.
 
 # news.qwenswe
-The Qwen3.8 model card reports results on [QwenSWEBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=QwenSWEBench), a software engineering benchmark I co-led. The evaluation data is private.
+The Qwen3.8 model card reports results on [QwenSWEBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=QwenSWEBench). I shared responsibility for this private benchmark, which uses data from internal code repositories to evaluate models’ software engineering skills.
 
 # news.cowork
 The Qwen3.8 model card reports results on [CoWorkBench](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B#benchmark-results:~:text=CoWorkBench), a benchmark I co-led for long-horizon office tasks in fields such as finance, law, and medicine. The evaluation data is private.
@@ -98,7 +98,7 @@ I worked on the computer science portion of [HLE-Verified](https://arxiv.org/abs
 We released [Terminal-Bench Pro v1.0](https://github.com/alibaba/terminal-bench-pro), a set of 400 tasks for evaluating agents in the terminal.
 
 # news.rome
-The [ROME technical report](https://arxiv.org/abs/2512.24873) was released. As a core contributor, I was responsible for Terminal Bench evaluations and RL data.
+The [ROME technical report](https://arxiv.org/abs/2512.24873) was released. As a core contributor, I was responsible for evaluation and RL data for Terminal-Bench.
 
 # news.vgame
 Our [V-GameGym](https://arxiv.org/abs/2509.20136) preprint examines how well coding models generate visual games.
