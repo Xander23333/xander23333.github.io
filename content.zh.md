@@ -62,7 +62,7 @@
 发布 [VibeMemBench](https://arxiv.org/abs/2609.23570)，在真实代码库中评测记忆系统能否帮助编程智能体完成任务。
 
 # news.swetest
-发布 SWE-Test 技术报告，研究如何通过输入预测任务评测模型发现软件漏洞的能力。
+发布 [SWE-Test](https://arxiv.org/abs/2609.06229) 技术报告，研究如何通过输入预测任务评测模型发现软件漏洞的能力。
 
 # news.acl
 [V-GameGym](https://aclanthology.org/2026.findings-acl.276/) 和 [Beyond Quantity](https://aclanthology.org/2026.findings-acl.768/) 发表于 Findings of ACL 2026。

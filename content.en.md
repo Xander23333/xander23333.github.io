@@ -62,7 +62,7 @@ Show recent entries only
 We released [VibeMemBench](https://arxiv.org/abs/2609.23570) to test whether memory helps coding agents work in real repositories.
 
 # news.swetest
-Our SWE-Test report explores how input prediction tasks can measure a model’s ability to identify software vulnerabilities.
+Our [SWE-Test](https://arxiv.org/abs/2609.06229) report explores how input prediction tasks can measure a model’s ability to identify software vulnerabilities.
 
 # news.acl
 [V-GameGym](https://aclanthology.org/2026.findings-acl.276/) and [Beyond Quantity](https://aclanthology.org/2026.findings-acl.768/) appeared in Findings of ACL 2026.
