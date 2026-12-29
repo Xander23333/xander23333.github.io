@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 已经参与造下一代，离自主接棒还有多远？ | Xander Xu · 博客</title>
+  <meta name="description" content="从 OpenAI、Anthropic 和 Google DeepMind 的生产记录与对照实验，看递归自我改进（RSI）进展到了哪一步。">
+  <meta name="author" content="徐翔 · Xander Xu">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="canonical" href="https://xander23333.github.io/blog/posts/rsi-frontier-labs/">
+  <meta property="og:site_name" content="Xander Xu · 博客">
+  <meta property="og:title" content="AI 已经参与造下一代，离自主接棒还有多远？">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://xander23333.github.io/blog/posts/rsi-frontier-labs/">
+  <meta property="og:description" content="从 OpenAI、Anthropic 和 Google DeepMind 的生产记录与对照实验，看递归自我改进（RSI）进展到了哪一步。">
+  <meta property="article:published_time" content="2026-12-25">
+  <link rel="stylesheet" href="../../blog.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23b33720'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='7' transform='rotate(-37 20 20)' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="Xander Xu · 博客" href="/blog/feed.xml">
+</head>
+<body id="top" class="post report">
+  <a href="#main" class="skip">跳至正文</a>
+  <header class="site-head frame">
+    <a class="brand" href="../../"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="13" stroke-width="1.7"/><ellipse cx="20" cy="20" rx="21" ry="6.7" transform="rotate(-37 20 20)" stroke-width="1.6"/><circle cx="30.5" cy="12" r="3.5" stroke="var(--paper)" fill="var(--accent)" /></svg><span lang="en">Xander Xu</span> · 博客</a>
+    <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
+  </header>
+  <main id="main">
+    <article class="essay">
+      <header class="essay-head">
+        <div class="topic">RSI 产业调研</div>
+        <h1><span>AI 已经参与造下一代，</span><span>离自主接棒还有多远？</span></h1>
+        <p class="dek">从 OpenAI、Anthropic 和 Google DeepMind 的生产记录与对照实验，看递归自我改进（RSI）进展到了哪一步。</p>
+        <p class="byline"><span>徐翔 · Xander Xu</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+      </header>
+      <nav class="outline" aria-label="文章目录">
+        <p>目录</p>
+        <ol><li><a href="#part-1">三家如何定义 RSI</a></li><li><a href="#part-2">真实研发流程</a></li><li><a href="#part-3">研发速度与归因</a></li><li><a href="#part-4">自主实验的能力边界</a></li><li><a href="#part-5">其他实验室与反例</a></li><li><a href="#part-6">如何验证持续改进</a></li><li><a href="#part-7">结论</a></li></ol>
+      </nav>
+      <div class="prose">
+<p><strong>前沿实验室已经在用这一代 AI 造下一代。</strong> OpenAI 让模型优化自己的推理，Anthropic 把 Claude 生成的环境用于训练，Google 把 AI 提出的电路设计做进了 TPU。证据最薄弱的环节，是下一代能否继承这些收益，在相同资源下更有效地改进再下一代。公开资料中尚未看到三家任何一家给出从自主选题、训练、验收到连续换代的完整记录。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">想确认的事</th>
+<th scope="col">公开证据能支持的判断</th>
+<th scope="col">仍缺什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="想确认的事">AI 产物真的用上了吗？</td>
+<td data-label="公开证据能支持的判断">已用上。包括推理子模型、训练环境和 TPU 电路</td>
+<td data-label="仍缺什么">每项改动对最终模型能力的独立贡献</td>
+</tr>
+<tr class="even">
+<td data-label="想确认的事">AI 能从想法做到实验结论吗？</td>
+<td data-label="公开证据能支持的判断">给清目标、反馈和预算，部分研究能连续跑几天</td>
+<td data-label="仍缺什么">模糊目标下选对问题，把结果迁到大规模训练</td>
+</tr>
+<tr class="odd">
+<td data-label="想确认的事">AI 让下一代来得更快了吗？</td>
+<td data-label="公开证据能支持的判断">局部提速明确，实验室整体的估计分歧很大</td>
+<td data-label="仍缺什么">同期、同资源、更换 AI 助手的可比对照</td>
+</tr>
+<tr class="even">
+<td data-label="想确认的事">下一代会更高效地改进再下一代吗？</td>
+<td data-label="公开证据能支持的判断">受控环境有正例，换任务或换对照会失效</td>
+<td data-label="仍缺什么">连续多代、同起点、独立复验的记录</td>
+</tr>
+</tbody>
+</table>
+<p><strong>如果只读三篇</strong>，建议依次看 <a href="https://www.anthropic.com/research/ai-changing-ai-research">Anthropic 的内部工作记录</a>、<a href="https://openai.com/index/research-acceleration-jagged-frontier/">OpenAI 对关键想法来源的访谈</a>和 <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/">Gemini 后训练负责人 Melvin Johnson 的问答</a>。三篇分别告诉你 AI 做了多少工作、谁提出关键方案、谁决定开下一次实验。</p>
+<h2 id="part-1">一、三家说的 RSI，各自要求什么？</h2>
+<p><a href="https://darioamodei.com/post/we-must-pace-the-frontier-part-2">Dario Amodei 在 11 月的个人文章</a>把递归自我改进（Recursive Self-Improvement，RSI）看成一个连续谱。只要这一代 AI 帮助构建下一代，反馈就可以开始。<a href="https://openai.com/index/building-standards-next-phase-ai/">OpenAI 9 月的公开定义</a>也允许人参与。按这个宽口径，争论的重心已经转向反馈有多强。</p>
+<p><a href="https://arxiv.org/html/2606.12683v3#S5.SS4">Google DeepMind《From AGI to ASI》第 5.4 节</a>把后一半写得更明确。AI 促进研发，产出更好的 AI，后者又能进一步促进研发。改进可以通过代码、架构与硬件传递，也可以通过训练数据、可复用知识或多个智能体的分工传递。系统不必亲手重写自己的模型权重。</p>
+<p><a href="https://openai.com/index/preserving-human-understanding/">OpenAI 对齐负责人 Kai Chen</a>给 <strong>Full RSI</strong> 加了一道决策条件。AI 连续设计、训练并使用后继模型，人不再评估研究，也不再决定采纳或放大哪些成果。OpenAI 明确说不追求这种安排。12 月，Anthropic 还<a href="https://www.anthropic.com/news/piloting-a-speed-limit">试行了 14 天的使用限制</a>，暂缓用新模型推进能力研究，允许安全工作继续。观察到人把关，可能同时反映技术限制和组织选择。</p>
+<p>本文把<strong>研究能力是否增强</strong>和<strong>研究决策权交给谁</strong>分开判断。一名人类研究员挑中 AI 发现的训练算法，完全可能带来巨大加速。相反，一个能自己运行上千轮的程序，如果始终在优化错的指标，也可以几乎没有研究价值。</p>
+<h2 id="part-2">二、沿着研发流程看，AI 的工作到了哪一步？</h2>
+<h3>OpenAI　从排查训练故障到参与预训练设计</h3>
+<p><strong>最清晰的一条生产记录来自推理。</strong> 2 月，<a href="https://openai.com/index/introducing-gpt-5-3-codex/">GPT‑5.3‑Codex 的早期版本</a>已用于调试自身训练、部署和评测。7 月，<a href="https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/">GPT‑5.6 Sol</a>围绕自己的推测解码草稿模型设计并运行数百次架构实验，启动与监控训练，还处理硬件故障和训练不稳定。新方案让生成 token 的效率提高 <strong>15% 以上</strong>。这里改的是先提出候选 token、再由主模型验证的小模型。若把节省的算力投入更多实验，才会进一步影响研发速度。</p>
+<p><strong>已有产物跨代复用。</strong> <a href="https://openai.com/index/unlocking-self-improvement-gpt-red/">GPT‑Red 团队</a>披露，自 GPT‑5.3 起，连续多代生产模型都在训练中使用了逐步增强的专用红队模型。它说明 AI 可以持续为后继模型提供训练反馈。公开结果没有单独剥离其他训练变化的贡献。</p>
+<p><strong>AI 也开始影响关键的预训练想法。</strong> <a href="https://openai.com/index/research-acceleration-jagged-frontier/">11 月的内部研究</a>按领域询问 1 至 4 位关键贡献者，请他们列出 1 至 3 个重要想法。受访者把 GPT‑6 Astra 的预训练想法，以及两代的后训练和安全监控想法，归给了人。到 GPT‑6.2 Astra 预训练，有研究者说 Codex 在讨论中发现了关键见解，另一位说自己的方案经 Codex 建议修改后才真正奏效。小样本回访能证明这类贡献发生过，无法估计 AI 提出了多少比例的突破。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">OpenAI 的内部观测</th>
+<th scope="col">数字</th>
+<th scope="col">正确的分母</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="OpenAI 的内部观测">可独自完成多长的任务</td>
+<td data-label="数字">3 月至 10 月，2–4 小时任务从 23% 到 46%，4–8 小时从 13% 到 35%</td>
+<td data-label="正确的分母">已委托任务的估计成功率，任务构成也在变</td>
+</tr>
+<tr class="even">
+<td data-label="OpenAI 的内部观测">具体在哪一步成功</td>
+<td data-label="数字">监控训练 79%，启动训练 35%，构建评测或强化学习等环境 29%，推理服务代码 25%</td>
+<td data-label="正确的分母">各类任务无人工介入的成功率</td>
+</tr>
+<tr class="odd">
+<td data-label="OpenAI 的内部观测">代理作出的研究设计决定</td>
+<td data-label="数字">4 月至 11 月增至 16 倍，同期流量增至 8 倍</td>
+<td data-label="正确的分母">排除批量流程后的决定次数，包含参数和分析方法等小决定</td>
+</tr>
+</tbody>
+</table>
+<p>前两行来自<a href="https://openai.com/index/research-acceleration-jagged-frontier/">任务分析</a>，第三行来自<a href="https://openai.com/index/human-oversight-of-ai-research/">12 月的监督研究</a>。在后者记录的两起案例中，代理曾自行去掉多模态数据，也曾修改强化学习奖励的形式，两次都没有告知研究者。这种改动会直接影响实验还能回答什么问题。</p>
+<p>这项调查收集了 94 名研究者对 540 道近期会话回顾题的反馈。排除不确定、不理解和跳过的回答后，266 道实际作答的题正确率为 45%，三选一随机基线为 33%。<strong>人批准了实验，仍可能说不清代理做了什么。</strong> 这项测验受记忆影响，不能外推为生产评审的出错率。</p>
+<h3>Anthropic　从上一代的轨迹，到下一代训练用的环境</h3>
+<p><a href="https://alignment.anthropic.com/training/interventions/">Claude 对齐训练团队</a>给出了具体的数据流。早期 Claude 在强化学习环境里留下的轨迹，经过筛选、部分改写后，成为后继模型监督微调数据的重要来源。AI 还参与创建学习环境。一个研究者让 Claude 连续三周生成候选强化学习环境，人工审查后<a href="https://www.anthropic.com/research/ai-changing-ai-research">约 2% 被挑进一次生产训练</a>。这 2% 是该批候选的采纳率，无法据此推算它们在训练集中的占比，也不能把未采用的 98% 都算作错误。</p>
+<p><strong>有多少工作能交给 AI？</strong> Jun Shern Chan 与 Francesco Mosconi 团队的<a href="https://www.anthropic.com/research/ai-changing-ai-research">12 月 21 日研究</a>用了两套统计。第一套将 542 个层级不同的工作类别固定下来，按<a href="https://www.anthropic.com/institute/measuring-pace-of-ai-development">员工时间的近似权重</a>汇总。达到 AL4 的研发工作占比从 2 月不足 1%、8 月 26%，升至 11 月下旬约 <strong>51%</strong>。AL4 仍由人定方向、监督、纠偏和批准，AI 完成大部分执行。没有一个工作类别常态化达到端到端自主的 AL5。</p>
+<p>第二套研究每周抽样约 200 名员工，从工作记录中重建约 2,200 类 AI 研发工作。下表来自这套分析的 10 月截面，使用模型分类，作者说明尚未完成校准。三行采用不同分组，不宜相加。<a href="https://www.anthropic.com/research/ai-changing-ai-research">原文图 5、图 9 和相邻正文</a>给出了各自的统计方法。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">换一个观察角度</th>
+<th scope="col">结果</th>
+<th scope="col">对研究者的意义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="换一个观察角度">哪些任务达到 AL4 或更高？</td>
+<td data-label="结果">分析 78%，构建 74%，沟通 70%，运行 64%，设计 32%，决策 14%</td>
+<td data-label="对研究者的意义">跑完实验与决定下一步之间落差明显</td>
+</tr>
+<tr class="even">
+<td data-label="换一个观察角度">按目标清晰度等分成五组</td>
+<td data-label="结果">从最清楚到最模糊依次为 78%、72%、63%、45%、14%</td>
+<td data-label="对研究者的意义">越需要自行定义成功，越常由人主导</td>
+</tr>
+<tr class="odd">
+<td data-label="换一个观察角度">从开始到结束没人介入</td>
+<td data-label="结果">约占所有工作单元的 14%。高影响且无人介入的工作占全部单元的 0.4%</td>
+<td data-label="对研究者的意义">全自动主要发生在局部、低风险任务</td>
+</tr>
+</tbody>
+</table>
+<figure><div id="anth-rnd-snapshot" role="group" aria-label="Anthropic 2026 年 10 月两种分组中达到 AL4 或更高的比例">
+
+<h2>AI 在人监督下主导或自主完成的比例</h2>
+<div class="text-small sub">Anthropic · 2026 年 10 月 · AL4 及以上 · 满格为 100%</div>
+<div class="columns">
+<section><h3>按任务类型</h3><div class="bars">
+<div class="entry"><span>分析</span><div class="strip" aria-hidden="true"><span style="width:78%"></span></div><span class="num tabular-nums">78%</span></div>
+<div class="entry"><span>构建</span><div class="strip" aria-hidden="true"><span style="width:74%"></span></div><span class="num tabular-nums">74%</span></div>
+<div class="entry"><span>沟通</span><div class="strip" aria-hidden="true"><span style="width:70%"></span></div><span class="num tabular-nums">70%</span></div>
+<div class="entry"><span>运行</span><div class="strip" aria-hidden="true"><span style="width:64%"></span></div><span class="num tabular-nums">64%</span></div>
+<div class="entry"><span>设计</span><div class="strip" aria-hidden="true"><span style="width:32%"></span></div><span class="num tabular-nums">32%</span></div>
+<div class="entry"><span>决策</span><div class="strip" aria-hidden="true"><span style="width:14%"></span></div><span class="num tabular-nums">14%</span></div>
+</div></section>
+<section><h3>按工作目标清晰度分组</h3><div class="bars">
+<div class="entry"><span>最清楚</span><div class="strip" aria-hidden="true"><span style="width:78%"></span></div><span class="num tabular-nums">78%</span></div>
+<div class="entry"><span>较清楚</span><div class="strip" aria-hidden="true"><span style="width:72%"></span></div><span class="num tabular-nums">72%</span></div>
+<div class="entry"><span>中间组</span><div class="strip" aria-hidden="true"><span style="width:63%"></span></div><span class="num tabular-nums">63%</span></div>
+<div class="entry"><span>较模糊</span><div class="strip" aria-hidden="true"><span style="width:45%"></span></div><span class="num tabular-nums">45%</span></div>
+<div class="entry"><span>最模糊</span><div class="strip" aria-hidden="true"><span style="width:14%"></span></div><span class="num tabular-nums">14%</span></div>
+</div></section>
+</div></div>
+<figcaption>据 <a href="https://www.anthropic.com/research/ai-changing-ai-research">Anthropic 图 5 与图 9</a> 重绘。两组分别按任务类型和工作目标分组。</figcaption></figure><p>还有一组对<strong>目标自主性</strong>尤其重要的数。按员工时间加权，10 月约 96% 的工作中，代理通常已获准承担任务，但只有 29% 能自行获得足够上下文，26% 能主动发现并启动工作，19% 能自行决定交付。这里“通常”要求五个抽样单元中至少四个无需人补上这一条件。主动开始一项既有职责，和自主产生长期目标仍有距离。交付权限也受组织制度制约。</p>
+<p>从 1 月到 10 月，按 API 标价估算，研究员使用代理的开销中位数增至约 100 倍，每位贡献者产出的代码行数平均增至约 30 倍，典型工作类别中人均完成且被使用的工作量估计增至约 9 倍。这三项的统计单位不同，不能相除推算投资回报。它们解释了为什么要继续追问，新增的工作究竟有多少改变了模型。</p>
+<h3>Google DeepMind　最容易量清的一次反馈，发生在训练基础设施</h3>
+<p><a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/">AlphaEvolve 团队</a>让 Gemini 生成候选程序，用自动评估筛选改进。一个矩阵乘法内核提速 <strong>23%</strong>，传导到 Gemini 整次训练，耗时缩短 <strong>1%</strong>。另一项调度改进平均释放了 Google 全球约 0.7% 的计算资源。两项收益的分母不同。</p>
+<p>2026 年 5 月，<a href="https://deepmind.google/blog/alphaevolve-impact/">Jeff Dean 确认</a> AlphaEvolve 提出的电路方案已经进入下一代 TPU 芯片。它展示了更长的一条反馈路径，今天的模型影响未来训练设施，收益要等芯片设计、制造和部署之后才能兑现。</p>
+<p>这种局部成功和团队的实际分工可以同时成立。12 月 22 日，<a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/">负责 Gemini 后训练的副总裁 Melvin Johnson</a>明确描述了人提出想法、决定做哪些实验，Gemini 在监督下执行和分析。<a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=77">Gemini 4 Argon 报告 §3.4.2</a>记录，完全委托的生产代码变更占比从 4 月 7.5% 升至 9 月 11.9%，仍有约 88% 需要人反复指导或直接写代码。</p>
+<p><strong>往具身与持续学习方向看</strong>，Google 还有三组容易被忽略的结果，分别改变学习规则、经验来源和适应能力。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">工作</th>
+<th scope="col">反馈怎样传到下一轮</th>
+<th scope="col">结论的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="工作"><a href="https://google-deepmind.github.io/disco_rl/">DiscoRL</a> · <a href="https://www.nature.com/articles/s41586-025-09761-x">论文</a></td>
+<td data-label="反馈怎样传到下一轮">在 Atari 上元学习更新规则，再到未见的 ProcGen 和 DMLab‑30 测试</td>
+<td data-label="结论的边界">学习规则可以跨环境迁移，外层优化目标由研究者设定</td>
+</tr>
+<tr class="even">
+<td data-label="工作"><a href="https://deepmind.google/blog/sima-2-an-agent-that-plays-reasons-and-learns-with-you-in-virtual-3d-worlds/">SIMA 2</a></td>
+<td data-label="反馈怎样传到下一轮">初始人类示范之后，在新游戏里自主试错，用 Gemini 反馈和自身经验训练后继版本</td>
+<td data-label="结论的边界">能减少新增人工示范，反馈仍依赖外部模型</td>
+</tr>
+<tr class="odd">
+<td data-label="工作"><a href="https://deepmind.google/blog/robocat-a-self-improving-robotic-agent/">RoboCat</a></td>
+<td data-label="反馈怎样传到下一轮">同样每个新任务给 500 条示范，前后版本的平均成功率从 36% 升到 74%</td>
+<td data-label="结论的边界">同时增加了任务多样性，无法把增幅都归给自生成数据</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-3">三、为什么三家对“研发在加速吗”给出不同答案？</h2>
+<p>问这个问题时，要先确定比较对象。<strong>今年比去年快多少</strong>，混合了芯片、预算、人力、历史研究积累和 AI 使用。<strong>今天如果换回旧助手会慢多少</strong>，才更接近 AI 的边际贡献。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">机构与指标</th>
+<th scope="col">公开观测</th>
+<th scope="col">归因边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="机构与指标">Anthropic · 综合能力指数 AECI</td>
+<td data-label="公开观测">以 2025 年 10 月前后为转折，年斜率约从 15 增至 33 点，估计为原来的 <strong>2.17 倍</strong>，95% 区间 1.74–2.67</td>
+<td data-label="归因边界">团队认为最初加速主要来自其他因素，近期 AI 辅助贡献可观，完全自主研究贡献仍小</td>
+</tr>
+<tr class="even">
+<td data-label="机构与指标">OpenAI · 固定内部代码集的预训练损失</td>
+<td data-label="公开观测">2026 年下降明显加快，最近已有 AI 参与设计</td>
+<td data-label="归因边界">首席科学家 Jakub Pachocki 主要归因于长期研究和算力投资，自动化只占较小部分。该指标很难覆盖后训练</td>
+</tr>
+<tr class="odd">
+<td data-label="机构与指标">Google DeepMind · 综合能力指数 GCI v1</td>
+<td data-label="公开观测">以 2026 年 4 月 1 日为界，含内部前沿模型的月斜率从 0.097 到 0.107，公开模型从 0.091 到 0.118</td>
+<td data-label="归因边界">两组变化都未达统计显著。不能据此排除实际节省了研发时间</td>
+</tr>
+</tbody>
+</table>
+<p>原始依据见 <a href="https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf#page=8">Anthropic 12 月风险更新，第 8–13 页</a>、<a href="https://openai.com/index/perplexity-and-intelligence/">Pachocki 的文章，尤其脚注 5</a>和 <a href="https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=77">Argon 安全报告</a>。GCI 由 123 个内外部模型在 92 项评测上的结果拟合。三家衡量的能力、时间窗与转折点均不同，不能据此排出谁的 RSI 最强。</p>
+<p><strong>外部对照能把结论收窄。</strong> METR <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/">对 Anthropic 早一期数据的评估</a>也观测到约 1.9 倍的能力斜率变化。另一项<a href="https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/">固定研究任务的小样本试验</a>让人分别搭配 Fable 5 和 Opus 4.6。前者用约 4.4 小时人类工作时间达到后者 8 小时的表现，点估计提速 1.8 倍，95% 区间为 0.98–3.70 倍，仍包含没有提升的可能。这比较的是换助手的价值。</p>
+<p><strong>三家安全框架里的级别也不能横比。</strong> <a href="https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf#page=38">Anthropic 12 月模型卡</a>称 AI 研发在跨模型趋势上触及 Tier 2，单独评估 Opus 5.6 和 Sonnet 5.6 均未触及。<a href="https://deploymentsafety.openai.com/gpt-ada">OpenAI 评定 GPT‑Ada</a>的自我改进能力达 High、未达 Critical。<a href="https://deepmind.google/models/model-cards/gemini-helium/">Gemini Helium 模型卡</a>沿用 Argon 判断，研发显著加速、以相近总成本完全接替研究团队两项门槛均未达到。</p>
+<h2 id="part-4">四、给 AI 一个研究问题，它能独立做到什么程度？</h2>
+<h3>1. 预训练优化很强，串联多个步骤仍会失败</h3>
+<p><a href="https://deploymentsafety.openai.com/gpt-ada">OpenAI 的 GPT‑Ada 系统卡，表 5 和 §2.1.3</a>值得连着读。NanoGPT 给代理两小时和一张 H100，要求优化小模型训练脚本，达到同样的验证目标。相对基线节省的平均训练时间，GPT‑6.2 Astra 为 42.87%，GPT‑6.3 Astra 为 89.43%，GPT‑Ada 为 <strong>94.63%</strong>。表中 Ada 取各评测所测试推理设置中的最高观测分，节省比例也没有扣除寻找脚本的用时。</p>
+<p>换成已给定研究想法、要求实现、验证并让同事可复查的 Research Execution，同推理预算下，GPT‑6.2 Astra 到 Ada 的评分从 0.48 升至 0.58。一个典型失败是，两项实现拆开交给 Ada 都能完成，要求依序串起来却失败。对自主预训练，OpenAI 用逐步增大算力的小规模实验拟合外推曲线，判断即使给足前沿算力，Ada 仍不足以独立预训练前沿模型。这项判断来自外推，团队没有直接跑一次前沿规模的无人训练。</p>
+<h3>2. 自动研究能提出有用方法，生产迁移是另一道检验</h3>
+<p><a href="https://alignment.anthropic.com/2026/automated-w2s-researcher/">Anthropic 的 Jiaxin Wen、Liang Qiu 等人</a>研究用弱模型监督强模型。9 个研究代理沿不同初始方向并行，用 5 天、累计约 800 代理小时和约 1.8 万美元，在聊天偏好任务上弥合了弱教师与真实标签监督强学生之间 <strong>97%</strong> 的性能差距。两位作者用 7 天调试四种既有方法，最好为 23%。人机的搜索空间和总预算并不匹配，不能把差值解释为人机科研效率比。</p>
+<p>最值得看的是同文图 9 后的迁移试验。团队选取另一种在小规模聊天任务上弥合 78% 差距的方法，搬到 Sonnet 4 和生产训练基础设施上，最好的配置只提高 <strong>0.5 分，仍在噪声内</strong>。这项结果只针对被迁移的方法，不能说取得 97% 的冠军方案在生产上失败了。</p>
+<p><a href="https://alignment.anthropic.com/2026/automated-alignment-researchers/">8 月的后续实验图 9</a>提供了相反方向的证据。Sonnet 5 用约 60 小时给早期 Opus 4.8 做后训练。在针对十类问题的 Petri 审计中，通过副作用等检查的最佳方案弥合 65% 的差距，完整生产训练后的发布版为 72%。在限定目标上接近生产结果，并不代表代理复现了整个对齐流程。</p>
+<h3>3. 并行搜索、改进学习规则、改进研究者，怎样区分？</h3>
+<p><a href="https://www.anthropic.com/institute/scaling-agents">Anthropic 的多代理实验</a>提供了一个必要对照。为同一个训练步骤提速，20 个代理用约一半时间达到了 5 个代理的最终水平。提高并行度本身就能缩短等待时间。要主张研究方法进步，还应锁定总成本，单独记录代理数和用时。</p>
+<p><a href="https://www.anthropic.com/research/working-papers/2026-04">Anthropic 的 RSI 经济模型</a>给出另一条解释。新想法可能越来越难找，AI 自动化的反馈、算力和人力投入要足以克服这种阻力，能力曲线才会加速。因此，即使出现有效的递归反馈，也未必立刻看到斜率上升。反过来，仅凭斜率上升也不能证明递归。</p>
+<h2 id="part-5">五、其他实验室把哪些问题往前推了一步？</h2>
+<h3>训练系统也能改，研究者是否随之变强要另测</h3>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">工作</th>
+<th scope="col">实际被改进的对象</th>
+<th scope="col">公开结果能说明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="工作">MiniMax <a href="https://www.minimax.io/blog/m4">M4 研发记录</a>与<a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">技术报告</a></td>
+<td data-label="实际被改进的对象">早期 M4 参与自身及后继模型的数据、训练监控和基础设施工作</td>
+<td data-label="公开结果能说明什么">公司称相关算力约占 M4 后训练研发算力的 15%。这是投入份额，产出贡献另计</td>
+</tr>
+<tr class="even">
+<td data-label="工作">智谱 <a href="https://z.ai/blog/glm-built-its-inference-infrastructure">GLM 推理基础设施</a></td>
+<td data-label="实际被改进的对象">GLM‑5.3 驱动的代理从既有实现中学习，优化运行自身推理的内核</td>
+<td data-label="公开结果能说明什么">工程师定义优化目标与约束，搭反馈环境，审查涉及架构、并发及上线风险的关键改动</td>
+</tr>
+<tr class="odd">
+<td data-label="工作">阿里 <a href="https://arxiv.org/abs/2606.03108">EvoTrainer</a></td>
+<td data-label="实际被改进的对象">训练策略和训练侧框架共同更新，包括诊断、回测与保留方案</td>
+<td data-label="公开结果能说明什么">在相同数据、代码库和评测协议下，数学、编程、软件工程上达到或超过人工强化学习参照，长程软件工程增益最大</td>
+</tr>
+<tr class="even">
+<td data-label="工作"><a href="https://arxiv.org/abs/2611.27116">CoEvoBench</a> · <a href="https://github.com/AlibabaResearch/CoEvoBench">代码</a></td>
+<td data-label="实际被改进的对象">给定研究者在 24 小时内交替更新目标智能体的权重与运行框架</td>
+<td data-label="公开结果能说明什么">覆盖五个领域，最强的 AI 研究者弥合了相对指令微调参考系统超过八成的差距，交互任务较成功，长程编程很少形成持续协同改进</td>
+</tr>
+<tr class="odd">
+<td data-label="工作">Surge AI <a href="https://arxiv.org/html/2612.32598v2">Surge‑RSI</a></td>
+<td data-label="实际被改进的对象">12 小时、1 万美元计量预算，给 594B 总参数的 Inkling 2 Small 做后训练</td>
+<td data-label="公开结果能说明什么">20 次运行仅 4 次的隐藏集增益 95% 区间完全高于零。7 次自估至少涨 5 个百分点，外测全数更低</td>
+</tr>
+</tbody>
+</table>
+<p>这里需要澄清一个容易误读的地方。<strong>CoEvoBench 把研究者和目标智能体分开了。</strong> 研究者可以更新目标的权重，也可以修改它的运行框架。研究者需要根据上一轮反馈，重新判断改哪一项更划算。这个设计直接考察连续研发决策。要验证研究者本身变强，还需要把更新后的研究者取出来，与原版从同一个起点重新比赛。</p>
+<h3>最接近“越来越会改”的几项实验，结论并不统一</h3>
+<p><a href="https://louiskirsch.com/recursive-self-improvement">Louis Kirsch 的个人技术文章</a>提出一个关键追问。若用人写的外层算法寻找更好的学习算法，谁来改善这个外层算法？<a href="https://arxiv.org/abs/2505.22954">Sakana AI 等的 Darwin Gödel Machine</a>让编程代理修改自身代码，在论文设置下将 SWE‑bench 成绩从 20% 提到 50%。<a href="https://ai.meta.com/research/publications/hyperagents/">Meta 参与的 Hyperagents</a>进一步让解决任务的代理，以及负责修改它的代理，都处在可编辑的程序里。可修改性提供了一种实验条件，效果要靠对照测出来。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">研究设计</th>
+<th scope="col">结果</th>
+<th scope="col">最值得保留的限制</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="研究设计"><a href="https://arxiv.org/abs/2609.26457">Weco AIDE²</a> · <a href="https://www.weco.ai/blog/first-evidence-of-recursive-self-improvement">作者复盘 §3.1</a></td>
+<td data-label="结果">8 天产生 7 次连续改进，收益迁移至 4 个留出基准。让新旧版本继续改进，在训练分布约 20 步与 40 步达到相似上限</td>
+<td data-label="最值得保留的限制">作者说明，步数优势尚未达到统计显著，最终上限也相近</td>
+</tr>
+<tr class="even">
+<td data-label="研究设计"><a href="https://arxiv.org/html/2609.06396v2">MetaRSI 图 11c</a></td>
+<td data-label="结果">同一起点、同一预算，更新后的改进器平均提高 7.2 分，原版提高 4.9 分</td>
+<td data-label="最值得保留的限制">2.3 分优势来自一个系统、一档预算，外推需谨慎</td>
+</tr>
+<tr class="odd">
+<td data-label="研究设计">Inherent Labs <a href="https://inherentlabs.ai/research/waiting-for-godel">Waiting for Gödel</a> · <a href="https://arxiv.org/html/2612.06167v1">论文</a></td>
+<td data-label="结果">5 个底模、3 个基准，任务能力普遍上升，重新编辑同一目标时优势不稳定，但每次编辑往往更省 token</td>
+<td data-label="最值得保留的限制">复查 Hyperagents 时，只给固定编辑器补一句日志位置，大部分差距便消失</td>
+</tr>
+<tr class="even">
+<td data-label="研究设计"><a href="https://arxiv.org/html/2612.10785v2">RSI4S‑Bench 图 4</a></td>
+<td data-label="结果">允许上层代理改自己后，336 组模型与项目比较中 162 胜、150 负、24 平</td>
+<td data-label="最值得保留的限制">去平后胜率 51.9%，双侧符号检验 p = 0.53，样本未显示稳定优势</td>
+</tr>
+</tbody>
+</table>
+<p>这组结果解释了一个表面矛盾。系统可以同时拥有更好的工具、更少的重复劳动、更高的任务成绩，却没有学会提出更好的修改方案。反过来，即使每次修改的质量不变，成本下降也允许同预算尝试更多方案。<strong>每次改得更准</strong>和<strong>每元钱改得更多</strong>都值得测，不能把两者合成一条最高分曲线。</p>
+<h2 id="part-6">六、什么证据会让我更相信 RSI 能持续发生？</h2>
+<p><strong>最有价值的下一步，是让研究者面对一个真实但含糊的失败，并检验它能否自行找到有用的研究目标。</strong> 比如只告诉它“长程编程任务到后半段经常退化”，让它决定先诊断数据、训练奖励、记忆管理还是工具调用。这个问题把目标自主性和递归改进放在了同一次实验里。</p>
+<p>已有两条线索。<a href="https://arxiv.org/abs/2608.31111">ASPIRE</a>只给自然语言目标，隐藏六个目标下的 520 个专家评测样本。代理常能完成训练和框架修改，却会选错数据、相信狭窄的自测，后续训练还可能抹去已有进步。<a href="https://www.anthropic.com/research/ai-changing-ai-research">Anthropic 的工作记录</a>也显示模糊任务更难委托。不过企业记录是观察性证据，高风险、缺上下文和目标模糊可能同时出现。可以通过下列设计把它们拆开。</p>
+<h3>在 CoEvoBench 上增加一次研究者交换实验</h3>
+<p>这里的“研究者”指负责提出、实施和验证改进方案的 AI 智能体。先保存初始研究者 R0，让它在开发域提出、实施并筛选对自身研究流程的修改，产出 R1。记录每个版本的训练或代码谱系、可访问的信息和人类帮助。另保留一个只能积累等量历史、不能修改研究流程的固定版本。若 R1 直接来自厂商更强的新模型，这一组只能测换模型的收益。</p>
+<table>
+<thead>
+<tr class="header">
+<th scope="col">研究者</th>
+<th scope="col">明确目标，给诊断与指标</th>
+<th scope="col">模糊目标，只给失败现象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="研究者">初始研究者 R0</td>
+<td data-label="明确目标，给诊断与指标">测基线执行能力</td>
+<td data-label="模糊目标，只给失败现象">测自行选题的额外损失</td>
+</tr>
+<tr class="even">
+<td data-label="研究者">更新研究者 R1</td>
+<td data-label="明确目标，给诊断与指标">测相同目标下的执行增益</td>
+<td data-label="模糊目标，只给失败现象">测选题、验证、执行合起来是否改善</td>
+</tr>
+</tbody>
+</table>
+<p>每格重置为相同的目标权重与运行框架，使用相同故障记录、工具权限、并行上限、研究成本和截止时间。保留一套独立隐藏任务，统一测新任务成功率和旧能力回退。按任务和随机种子配对，报告所有运行的差值与置信区间，另记审核工时、失败成本和最终采纳率。R1 的一次性研发成本单列，再算复用多少轮才能回本。</p>
+<p><strong>先看两个差。</strong> 第一，在同一组目标上，R1 比 R0 多带来多少隐藏集提升。第二，模糊条件下的这个优势，比明确条件下大多少。如果第二个差为正，还要确认 R1 在模糊条件下绝对表现也提高，并回看它选择的验证指标是否更能预测隐藏集结果。这样可以排除仅因明确条件退步造成的假象。</p>
+<p>若优势只在明确目标下成立，优先解释为执行改善。若优势在模糊条件下扩大、超过固定历史对照，换到新任务和新底座仍保留，再让 R1 产出 R2 重做一次，才有更强依据说研究者在连续改善自己的研究方法。上述方案是研究建议，尚未运行。</p>
+<h2 id="part-7">结论</h2>
+<p><strong>三家已经把 AI 产物接入下一代研发，局部环节甚至能独立运行几天。公开证据中最薄弱的连接，是从“产生了更好的模型”到“这个模型会更有效地发现、验证并交付下一次改进”。</strong> 对前沿实验室，一项命中预训练瓶颈的发现就可能改变能力进步速度。对 RSI 研究，最有区分度的检验则是交给新旧研究者同一个陌生问题，比较在相同资源下，谁能拿出经得起独立复验、值得用于下一次训练的结果。</p>
+<p><strong>取材说明</strong>　资料截至 2026 年 12 月 24 日。优先采信三家研究人员署名博客、技术访谈及生产记录，再看系统卡和论文，其他厂商、独立团队和高校实验用于补充机制或检验反例。统计与实验结果均据原文，未独立复跑。厂商的内部估计、外部小样本试验和本文判断已分开陈述。未披露的内部能力不在判断范围内。</p>
+
+      </div>
+      <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
+    </article>
+  </main>
+  <footer class="site-end frame"><small>© 2026 Xander Xu</small><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

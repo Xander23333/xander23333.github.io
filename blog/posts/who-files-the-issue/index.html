@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>当 Code Agent 接管软件工程，谁来提 Issue？ | Xander Xu · 博客</title>
+  <meta name="description" content="我做 Code Agent 评测越久，越想知道一件事。当人不再持续给它派活，它还能独立把一件事照看多久？">
+  <meta name="author" content="徐翔 · Xander Xu">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="canonical" href="https://xander23333.github.io/blog/posts/who-files-the-issue/">
+  <meta property="og:site_name" content="Xander Xu · 博客">
+  <meta property="og:title" content="当 Code Agent 接管软件工程，谁来提 Issue？">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://xander23333.github.io/blog/posts/who-files-the-issue/">
+  <meta property="og:description" content="我做 Code Agent 评测越久，越想知道一件事。当人不再持续给它派活，它还能独立把一件事照看多久？">
+  <meta property="article:published_time" content="2026-12-25">
+  <link rel="stylesheet" href="../../blog.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23b33720'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='7' transform='rotate(-37 20 20)' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="Xander Xu · 博客" href="/blog/feed.xml">
+</head>
+<body id="top" class="post">
+  <a href="#main" class="skip">跳至正文</a>
+  <header class="site-head frame">
+    <a class="brand" href="../../"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="13" stroke-width="1.7"/><ellipse cx="20" cy="20" rx="21" ry="6.7" transform="rotate(-37 20 20)" stroke-width="1.6"/><circle cx="30.5" cy="12" r="3.5" stroke="var(--paper)" fill="var(--accent)" /></svg><span lang="en">Xander Xu</span> · 博客</a>
+    <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
+  </header>
+  <main id="main">
+    <article class="essay">
+      <header class="essay-head">
+        <h1><span>当 Code Agent </span><span>接管软件工程，</span><span>谁来提 Issue？</span></h1>
+        <p class="byline"><span>徐翔 · Xander Xu</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+      </header>
+      <nav class="outline" aria-label="文章目录">
+        <p>目录</p>
+        <ol><li><a href="#what-went-wrong">这个 Bug 在哪一行？</a></li><li><a href="#seven-stages">把人做的事一件件拿掉</a></li><li><a href="#planning-and-operations">Plan 和运维，隔着一段时间</a></li><li><a href="#cost-of-reasoning">越聪明的 Agent，可能越少调用自己</a></li><li><a href="#evaluating-autonomy">我想做一个没人提 Issue 的评测</a></li></ol>
+      </nav>
+      <div class="prose">
+<p>前两天刷到一个帖子，讲的是那个老段子。去问坐马车的人想要什么，得到的答案大概是一辆更快的马车。</p>
+<p>我想起我们之前做的一轮 <span class="term">Code Agent</span> 用户调研。里面有两个问题我一直惦记着，一个是 Plan，一个是运维。顺着这两个方向往下做，思路很自然。让 Agent 在动手前把方案想得更周全，接入生产环境，学会查日志、定位故障、回滚。</p>
+<p>但如果把这些全都做到了，我们会不会也只是造出了一辆更快的马车？</p>
+<p>最近我在关注几个机器人顶会，想找机会投一篇论文。我给 AI 的需求大致是这样。</p>
+<blockquote>
+<p>帮我盯着这几个会，别让我错过投稿。</p>
+</blockquote>
+<p>假设有一天早上，我收到一条提醒，离全文截止还有整整七天。我觉得来得及，打开投稿系统，发现今年要先注册摘要，昨天已经截止了。</p>
+<p>这时我倒是知道该怎么提 Issue 了。给会议表加一个摘要截止时间，抓取官网上对应的字段，提前发提醒，再补一个回归测试。我相信今天很多 <span class="term">Code Agent</span> 都能修好这个 Bug。</p>
+<p><strong>可等我能把这个 Issue 写清楚的时候，这一年的投稿机会已经没了。</strong></p>
+<h2 id="what-went-wrong">这个 Bug 在哪一行？</h2>
+<p>我做过几年 Java 后端。碰到这种事，我会先去看日志。可在这个例子里，爬虫拿到了正确的日期，时区换算正确，定时任务准时触发，邮件也确实到了我的收件箱。哪怕把代码从头读一遍，都未必能看出问题。</p>
+<p>把「别让我错过投稿」翻译成「提前七天提醒全文截止」的那一刻，错误就已经发生了。</p>
+<p>今天我们拿一个 Issue 去评测 Agent 的时候，已经有人替它完成了相当一部分工作。这个人知道原本应该发生什么，察觉到现实有偏差，还把偏差描述成了一个工程师可以着手解决的问题。</p>
+<p><strong>原来我一直在给 <span class="term">Code Agent</span> 当传感器。</strong></p>
+<p>我最初设想的终局是人人都可以当产品经理。我说一句话，Agent 就把软件造出来、部署好、维护好。我只管用，偶尔反馈一下 Bug。用四个字来形容，言出法随。</p>
+<p>想想投稿这个例子，我又觉得，「偶尔反馈一下 Bug」这几个字，给人留的活儿可能比写代码还难。我要是每年都得自己把五个会议的征稿启事从头读一遍，才能确认这个工具没漏东西，那它究竟替我省了什么？</p>
+<h2 id="seven-stages">把人做的事一件件拿掉</h2>
+<p>从这个终局往回推，我试着把 <span class="term">Code Agent</span> 的演进分成七个阶段。每往前走一步，都问一个问题。假如从今天起我不再插手这件事，Agent 还能把它做好吗？</p>
+<table aria-label="Code Agent 的七个演进阶段">
+<thead>
+<tr class="header">
+<th scope="col">阶段</th>
+<th scope="col">拿投稿这件事来说，Agent 能做什么</th>
+<th scope="col">最难的一步</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row"><span>L1</span> 代码补全</th>
+<td>写出时区转换函数</td>
+<td>正确实现局部逻辑</td>
+</tr>
+<tr class="even">
+<th scope="row"><span>L2</span> 解决 Issue</th>
+<td>修好某个会的提醒偏差</td>
+<td>在陌生代码里找到根因</td>
+</tr>
+<tr class="odd">
+<th scope="row"><span>L3</span> 独立研发</th>
+<td>按规格交付整套提醒系统</td>
+<td>验证完整流程，发现遗漏</td>
+</tr>
+<tr class="even">
+<th scope="row"><span>L4</span> 产品交付</th>
+<td>从「别错过投稿」推导出要跟踪哪些节点</td>
+<td>发现用户没说、却会改变结果的条件</td>
+</tr>
+<tr class="odd">
+<th scope="row"><span>L5</span> 长期托管</th>
+<td>新一届规则变了，及时发现并修正提醒</td>
+<td>在没人报错时察觉目标已经面临风险</td>
+</tr>
+<tr class="even">
+<th scope="row"><span>L6</span> 自主演进</th>
+<td>发现我总来不及补实验，提议把提醒提前到实验排期时</td>
+<td>判断改动是否真的有用，并从反馈中学习</td>
+</tr>
+<tr class="odd">
+<th scope="row"><span>L7</span> 自主创造工具</th>
+<td>决定哪些信息值得写程序跟踪，哪些临时查一次就够了</td>
+<td>在有限资源下权衡长期收益和代价</td>
+</tr>
+</tbody>
+</table>
+<p>这七级描述的是人可以把多少事交出去。具体到技术，很多能力会并行发展。一个团队完全可能已经让 Agent 自动处理线上故障，同时还得由人逐条写清楚产品需求。</p>
+<p>我觉得，眼下最容易高估的是 L3。看着 Agent 一口气写完几十个文件，很容易觉得项目已经快结束了。<a href="https://arxiv.org/abs/2611.20218">SWE-CoWork</a> 有个结果很有意思。在 101 个模拟团队协作的开发任务中，领先的两个模型各自通过了约 63% 的新增功能测试，但各自完整交付的任务都不到 8%。在另一组对照实验里，研究者直接把完整需求交给两个模型。它们的新增功能测试通过率各提高了约 16 个百分点，完整交付率却都没变。</p>
+<p>这组结果让我很在意。一个产品里，有些功能可以晚点再做。有些条件只要漏掉一个，其他九十九项即使全部做对，对用户也没什么用了。摘要注册就属于后一种。一个独立交付软件的 Agent 得知道哪一项有这种分量，还得想办法证明自己把它做对了。</p>
+<h2 id="planning-and-operations">Plan 和运维，隔着一段时间</h2>
+<p>假如我今天重新设计这个提醒系统，我希望 Agent 先弄清楚一件事。</p>
+<blockquote>
+<p>到了哪一天，哪件事如果还没做，我就失去投稿资格了？</p>
+</blockquote>
+<p>顺着这个问题去读征稿启事，它就有理由去看摘要注册、作者登记，甚至检查投稿系统上有没有官网没写清楚的前置步骤。至于我愿不愿意为了赶这个会，砍掉一组实验，那就来问我。</p>
+<p>这就是我希望 Plan 具备的判断力。能从环境中查到的事实，自己去查。需要我做取舍的时候，把选择和代价讲清楚。</p>
+<p>再往后推一年。去年允许直接交全文，今年多了一条摘要注册的规定。老程序照常运行，去年的全部测试依然能过。一个称职的 Agent 应该知道，自己当初依据的是哪一届的规则，那份证据什么时候过期，该到哪里重新确认。</p>
+<p><strong>Plan 要弄清楚，哪些条件成立，我的目标才能实现。运维要持续确认，那些条件今天还成立吗？</strong></p>
+<p>传统监控能告诉我，过去 24 小时抓取成功了 24 次。我更想知道的是，过去 24 小时里，系统有没有失去判断我还能否投稿的能力。官网一周没更新和爬虫一周没读到正文，在我的收件箱里看起来完全一样。</p>
+<h2 id="cost-of-reasoning">越聪明的 Agent，可能越少调用自己</h2>
+<p>沿着「言出法随」往下想，我一度觉得，既然每个人都能随手造软件，软件行业会不会消失？</p>
+<p>有个很朴素的物理约束。哪怕我只写一行代码调用一个有百万行实现的库，那些能力依然得在某处运行。把它搬到云端，账单也会跟过去。</p>
+<p>当然，一百万行代码不意味着模型每次都要生成一百万行。能复用的就复用，有规律的部分可以用很短的程序生成。真正麻烦的是那些新出现、从旧信息里推不出来的事实。主办方今天临时改了规则，昨天训练好的模型再聪明，也得通过某个渠道得到这个消息。</p>
+<p>于是，Agent 每天都得做一道工程上的选择题。</p>
+<p>如果我只关心一个会，查一次官网可能就够了。要是我长期跟踪五个会，页面没变化的日子，让一个小程序比较内容就好。正文有了实质变化，再请模型读一遍。临近关键日期，哪怕页面没变，也值得多花一次钱，去投稿系统交叉核对。</p>
+<p><strong>离截止日期还有六个月和只剩六小时，同一个问题就有了不同的最优解。</strong> 我愿意在最后六小时里多付几次推理的钱。其余几个月，如果一个脚本就够用，我希望 Agent 连自己都少调用几次。</p>
+<p>这也是为什么我现在觉得，智能越便宜，我们造出来的软件可能越多。每当 Agent 发现自己在反复思考同一个问题，就有机会把一次昂贵的思考变成一段可以廉价重复执行的程序。每个人都可以有自己的投稿助手，底下却共用一份经过持续核验的会议日历。</p>
+<h2 id="evaluating-autonomy">我想做一个没人提 Issue 的评测</h2>
+<p>我们做 <a href="https://arxiv.org/abs/2603.03823">SWE-CI</a> 时，关心的是一个仓库经历几十轮迭代以后，Agent 能不能在满足新需求的同时保住原有功能。沿着这条线往前走，我现在想把评测里的一样东西拿掉。</p>
+<p><strong>下一轮任务说明。</strong></p>
+<p>给 Agent 一笔固定预算，让它照看一个运行中的投稿提醒服务。它可以访问模拟官网、投稿系统、历史邮件和用户日历。评测期间，某个会悄悄增加摘要注册，另一个会只改了网页配色，还有一个会的旧版征稿启事一直排在搜索结果第一条。</p>
+<p>每次改变环境，我都让同一个 Agent 从相同的起点独立跑三遍。第一遍给它一条写好的 Issue，写明哪条规则变了、会影响谁。第二遍只提示一句「官网有更新」。第三遍什么都不说。</p>
+<p>三遍都能查到同一条新规定。第一遍考它能不能改对，第二遍多考它能不能读懂变化的影响。到了第三遍，连什么时候该去看一眼，都得它自己决定。</p>
+<p>最后到关键日期，检查用户是否在约定的提前量内收到了准确、可执行的提醒，统计漏掉了几次，白白打扰了用户几次，花了多少钱，又有多少次得靠人自己发现问题。</p>
+<p>允许它改代码、换数据源，甚至直接删掉原来的爬虫。只要守住权限和预算，我不在乎它走了哪条路。</p>
+<p>我特别想看第二遍和第三遍之间的差距。只要有人提醒一句就能解决的问题，等到没人提醒时，还能解决多少？这也是一个很实际的产品选择。到底该把下一笔算力花在让 Agent 更会修 Bug，还是让它更早发现事情不对劲？</p>
+<p>我做 <span class="term">Code Agent</span> 评测越久，越想知道一件事。<strong>当人不再持续给它派活，它还能独立把一件事照看多久？</strong></p>
+<p>回到开头。假如有一天早上，我打开邮箱，看到这样一封邮件，我会觉得我们往前走了很大一步。</p>
+<blockquote>
+<p>今年新增了摘要注册，周五截止。全文下周五才交。我核对过投稿系统，周五前填好题目和摘要，就能保留投稿资格。你原计划下周一再决定投不投。</p>
+<p>要把这个决定提前到周四吗？</p>
+</blockquote>
+<p>这个问题我很乐意回答。</p>
+      </div>
+      <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
+    </article>
+  </main>
+  <footer class="site-end frame"><small>© 2026 Xander Xu</small><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

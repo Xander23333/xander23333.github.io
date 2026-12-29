@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+  <channel>
+    <title>Xander Xu · 博客</title>
+    <link>https://xander23333.github.io/blog/</link>
+    <description>关于智能体和软件工程的技术随笔与研究笔记</description>
+    <language>zh-CN</language>
+    <atom:link xmlns:atom="http://www.w3.org/2005/Atom" href="https://xander23333.github.io/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>当 Code Agent 接管软件工程，谁来提 Issue？</title>
+      <link>https://xander23333.github.io/blog/posts/who-files-the-issue/</link>
+      <guid>https://xander23333.github.io/blog/posts/who-files-the-issue/</guid>
+      <description>我做 Code Agent 评测越久，越想知道一件事。当人不再持续给它派活，它还能独立把一件事照看多久？</description>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
+      <title>AI 已经参与造下一代，离自主接棒还有多远？</title>
+      <link>https://xander23333.github.io/blog/posts/rsi-frontier-labs/</link>
+      <guid>https://xander23333.github.io/blog/posts/rsi-frontier-labs/</guid>
+      <description>从 OpenAI、Anthropic 和 Google DeepMind 的生产记录与对照实验，看递归自我改进（RSI）进展到了哪一步。</description>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+  </channel>
+</rss>
