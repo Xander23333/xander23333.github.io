@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>一条轨迹能告诉我们什么？——RUA、CUA、Code Agent 与 Work Agent 的对比分析 | Xander Xu · 博客</title>
-  <meta name="description" content="两次取消同一场会议，工具都返回成功，只有一次删对了。沿着四类 Agent 的公开轨迹，看看模型当时知道什么，动作改变了什么，最后又是谁判定任务完成。">
+  <meta name="description" content="跟着一次鼠标点击、一条终端命令、两次日历搜索和一次机械臂抓取，看模型收到了什么，harness 做了什么，日志又留下了什么。">
   <meta name="author" content="徐翔 · Xander Xu">
   <meta name="theme-color" content="#f9f8f3">
   <link rel="canonical" href="https://xander23333.github.io/blog/posts/agent-trajectories/">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://xander23333.github.io/blog/posts/agent-trajectories/">
-  <meta property="og:description" content="两次取消同一场会议，工具都返回成功，只有一次删对了。沿着四类 Agent 的公开轨迹，看看模型当时知道什么，动作改变了什么，最后又是谁判定任务完成。">
+  <meta property="og:description" content="跟着一次鼠标点击、一条终端命令、两次日历搜索和一次机械臂抓取，看模型收到了什么，harness 做了什么，日志又留下了什么。">
   <meta property="article:published_time" content="2026-12-31">
   <link rel="stylesheet" href="../../blog.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23b33720'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='7' transform='rotate(-37 20 20)' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
@@ -27,81 +27,171 @@ h1 .sub b {font-weight:inherit;white-space:nowrap}
 @media(max-width:38rem){.feature .frontispiece{top:1.65rem;width:min(15%,4.6rem)}.feature .byline{font-size:.75rem}.feature .byline span,.feature .byline{gap:.45rem}.feature .byline span:after{width:.9rem}.feature h1 .lead{font-size:.97em}}
 @media(max-width:22rem){.feature .frontispiece{display:none}}
 @media(max-width:32rem){.essay h1 .sub{font-size:1rem}.essay h1 .lead{font-size:.93em}}
+:root{--green:#12614f;--orange:#a13b1d;--blue:#275478;--panel:#eeefe6;--faint:#dadbd1;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+[hidden]{display:none!important}
 .prose{overflow-wrap:anywhere}
-.prose code,.numbers strong,.step,.tiles,.film,.knob output{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;letter-spacing:0;font-variant-numeric:tabular-nums}
-.prose code{font-size:.87em;background:rgba(87,68,36,.06);padding:.09em .19em;border-radius:3px}
-.prose pre{margin:1.6rem 0;padding:1rem 1.25rem;background:#252e2a;color:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.99rem;line-height:1.75}
-.prose pre code,.query code{background:none;padding:0}
-.prose h3{font:700 1.12em/1.6 var(--serif);margin:1.9em 0 .9em}
-.prose figure{margin:2.1em 0;padding:1.35rem 1.45rem;background:#eeeee5;font:400 .93rem/1.65 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;--green:#145c50;--warm:#a23621}
-.figtitle{font-weight:700;line-height:1.55;font-size:1.08rem;color:var(--ink);margin-bottom:1.25rem}
-.prose figcaption{font-size:.825rem;line-height:1.72;color:#5d6159;border-top:1px solid #cecec2;padding-top:.85rem;margin-top:1.12rem}
-.duo,.matpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
-.caption{font-weight:650;font-size:.93rem}
-.query{font-size:.88rem;min-height:4.5em;line-height:1.4;margin-top:.6rem;color:#4b514b}
-.dates{list-style:none;padding:0;line-height:1.55;margin:0 0 1rem}
-.dates li{padding:.37rem .56rem;border-top:1px solid #d4d5ca}
-.dates li:last-child{border-bottom:1px solid #d4d5ca}
-.bad{color:var(--warm)}
-.good{color:var(--green)}
-.picked,.decision{font-weight:700}
-.picked:after{content:"已删";font-size:.75rem;float:right;padding-block:.14rem}
-.picked.bad{background:#f3ded3}
-.picked.good{background:#d3e6df}
-.decision{font-size:.92rem}
-.knob{display:flex;gap:1rem;align-items:center;font-size:.9rem;margin-bottom:1.5rem}
-.knob label{flex:none;font-weight:600}
-.knob output{font-size:1.15rem;color:var(--warm);font-weight:bold}
-.knob input{accent-color:var(--warm);cursor:pointer;flex:1;min-width:0;height:32px;margin:0}
-.barrow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 2.6em;gap:.6rem;align-items:center;margin:.8rem 0;font-size:.91rem}
-.barrow b{text-align:right;font:700 1.08rem/1.5 ui-monospace,monospace}
-.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
-.tiles i,.film i,.grid2 i{font-style:normal;display:grid;place-items:center;min-width:0;background:#dcdfd5;color:#444a43;line-height:2.5rem}
-.tiles i.hit,.film .f2{background:var(--green);color:white;font-weight:600}
-.film{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));text-align:center;gap:4px}
-.film i{line-height:3.2rem;margin-top:.35rem;font-weight:700}
-.film .f1{background:#cedcd4;color:#123a33}
-.film .f3{background:#e6cabb;color:#752c21}
-.bracket{width:62.5%;margin-left:25%;text-align:center;color:var(--green);font-size:.84rem;padding-top:.6rem}
-.bracket:before{display:block;border:solid currentColor;border-width:0 1px 1px;height:.42rem;content:"";margin-bottom:.3rem}
-.matpair{gap:5%;text-align:center;max-width:29rem;margin:.4rem auto 1.25rem;font-weight:600}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:.65em auto 0;max-width:9rem}
-.grid2 i{font:600 1.1rem/2.4 ui-monospace,monospace;background:#dae3da;color:#17483e}
-.grid2 i.wrong{color:var(--warm);background:#f2d9cb}
-.numbers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem;font-weight:600}
-.numbers strong,.numbers small{display:block}
-.numbers strong{color:var(--green);font-size:clamp(1.7rem,5vw,2.22rem);line-height:1.4}
-.numbers small{font-size:.81rem;font-weight:400;color:#5a615b;line-height:1.58;margin-top:.4rem}
-.sequence{margin:1.8rem 0}
-.sequence section{display:grid;grid-template-columns:5.3rem 1fr;gap:.9rem;border-top:1px solid var(--line);padding-block:1.28rem}
-.sequence section:last-child{border-bottom:1px solid var(--line)}
-.step{color:var(--accent);font-size:1.01rem;line-height:2;font-weight:700}
-.sequence h3{font:700 1.02em/1.62 var(--sans);margin:0 0 .5rem}
-.sequence p{line-height:1.9;font-size:.96em}
-.notes p{font:400 .92rem/1.95 var(--sans);letter-spacing:.005em}
-.notes strong{font-weight:650}
-.prose :is(td,th){text-wrap:pretty}
-@media(max-width:44rem){
-  .prose figure{padding:1rem}
-  .duo{gap:.9rem}
-  .query{font-size:.82rem;min-height:5.1em}
-  .dates li{padding:.4rem .28rem;font-size:.84rem}
-  .picked:after{font-size:.68rem;padding-block:.11rem}
-  .caption,.decision{font-size:.84rem}
-  .barrow{grid-template-columns:1fr auto;gap:.45rem}
-  .barrow b{grid-area:1/2}
-  .tiles{grid-area:2/1/3/3;gap:3px;font-size:.84rem}
-  .tiles i{line-height:2.1rem}
-  .figtitle{font-size:1rem}
-  .bracket{font-size:.73rem}
-  .numbers{gap:.55rem;font-size:.84rem}
-  .numbers small{font-size:.75rem}
-  .sequence section{display:block;padding-block:1rem}
-  .step{font-size:.88rem}
-  .sequence h3{margin-bottom:.55rem}
+.prose code,.prose pre,.path,.cmdline,.readings strong,#count{font-family:var(--mono);letter-spacing:0;font-variant-numeric:tabular-nums}
+.prose code{font-size:.86em;background:#ebece4;border-radius:3px;padding:.07em .19em}
+.prose pre{font-size:.91rem;line-height:1.62;background:#1e2c29;color:#faf9f3;padding:1.28rem 1.4rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:1.7rem 0}
+.prose pre code{font-size:inherit;background:none;padding:0}
+.loop .hh{color:#98ddcc}.loop .mm{color:#ffb396}.loop .ee{color:#add5fe}.loop .cm{color:#b8beb5}
+.prose figure,.prose .paper,.prose .demo,.inventory{margin:1.95rem 0;font:400 .96rem/1.68 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}
+.demo,.paper{border:1px solid #d8d9cf;padding:1.36rem 1.45rem;background:#f1f2eb}
+.prose .player{background:#f0f1e9;margin-top:1.45rem}
+.strip,.photofoot,.playrow,.seg,.outercall,.readings{display:flex;align-items:center;gap:.6rem}
+.strip,.photofoot,.outercall{justify-content:space-between}
+.strip{margin-bottom:1rem}
+.strip>b{font-size:1.08rem}
+.strip>span,.demo small,.photofoot,.prose figcaption,.path,.outercall{font-size:.82rem;color:#555e55}
+.prose figcaption{border-top:1px solid #d0d3c8;padding-top:.9rem;line-height:1.72;margin-top:1.13rem}
+.prose figure code,.prose .paper code{background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.prose button{font:inherit;letter-spacing:0;color:inherit;background:transparent;border-radius:3px;padding:.34em .8em;border:1px solid var(--line);min-height:2.25rem;cursor:pointer;transition:color .14s,background-color .14s}
+.prose button:hover:not([disabled]){background:#e1e5db;color:#135c4c}
+.prose button[disabled]{opacity:.38;cursor:default}
+.prose button[aria-pressed=true],.prose button[aria-pressed=true]:hover:not([disabled]){color:white;background:var(--green);border-color:var(--green)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.seg{gap:.25rem;font-size:.87rem}
+.seg button{font-weight:550;padding:.35rem .78rem}
+.shot{aspect-ratio:16/9;overflow:hidden;position:relative;isolation:isolate;background:white;box-shadow:0 1px 5px #1a231916;border:1px solid var(--faint)}
+.shot img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:47% 9%;transform:scale(2.5)}
+#pointer{position:absolute;width:clamp(.78rem,1.6vw,1.23rem);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid white;box-shadow:0 0 0 5px #bb422550,0 0 4px #2226;background:#bd321b;pointer-events:none}
+.photofoot{margin:.36rem 0 .55rem;min-height:2.15rem}
+.photofoot .flat{min-height:2rem;font:inherit;padding:.1em .15em;color:var(--green)!important;background:transparent!important;border:none;text-decoration:underline;text-underline-offset:3px;flex:none}
+.playrow{margin:.4rem 0 1rem}
+.playrow button{font-size:1.16rem;padding:0 .66rem;min-width:2.55rem}
+#count{font-size:.86rem;font-weight:650}
+#pos{width:100%;min-width:2rem;flex:1;height:2rem;accent-color:var(--green);cursor:pointer}
+.readout>div,.history>div,.rows{display:grid;grid-template-columns:6.1rem 1fr;gap:.58rem}
+.readout>div,.history>div{border-top:1px solid var(--faint);padding:.49rem 0;align-items:baseline}
+.readout>div>*:last-child,.history span{color:var(--ink)}
+.readout b,.history b,.rows dt,.lineage b{font-size:.86rem;font-weight:650}
+.ai,.ai b{color:var(--orange)}
+.world,.world b{color:var(--blue)}
+.host,.host b{color:var(--green)}
+.log{color:#60576d}
+.demo details{margin-top:.72rem}
+summary{cursor:pointer;color:var(--green);font-weight:600;font-size:.91rem}
+.demo pre{font-size:.81rem;margin:.6rem 0}
+.lineage{list-style:none;padding:0;margin:0}
+.lineage li{position:relative;display:grid;grid-template-columns:6.3rem minmax(0,1fr);gap:1.05rem;align-items:baseline;padding:.8rem 0 .9rem 1.55rem}
+.lineage li:before{position:absolute;content:"";top:1.31rem;left:.1rem;width:9px;height:9px;background:currentColor;border-radius:50%;z-index:1}
+.lineage li:not(:last-child):after{content:"";position:absolute;left:calc(.1rem + 4px);top:1.36rem;bottom:-1.36rem;width:1px;background:#c4c7bb}
+.lineage li>div{color:var(--ink)}
+.lineage li span,.lineage li code,.rows dd span{display:block;margin-top:.22rem;color:#424841;font-size:.91rem}
+.lineage li code,.rows dd code{font-size:.88rem;color:#182f2a}
+.twopics{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.twopics img{width:100%;height:auto;display:block;background:white}
+.twopics span{display:block;text-align:center;font-size:.86rem;padding:.5rem 0}
+.real figcaption{margin-top:.3rem}
+.quiz .twopics button{padding:0;overflow:hidden}
+.quiz p,.remark{font-size:.92rem}
+.quiz #reply{margin-top:1rem}
+.inventory{border-block:1px solid var(--line);padding:1rem 0}
+.inventory summary{font-size:1rem}
+.inventory dl{display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:0 1rem;margin:.75rem 0 0;font-size:.93rem}
+.inventory dt,.inventory dd{margin:0;padding:.82rem 0;border-top:1px solid var(--faint)}
+.inventory dt{font-weight:600}
+.inventory dt code{display:block;font-weight:400;background:none;padding:0;color:var(--green);font-size:.81rem}
+.rows{grid-template-columns:8rem 1fr;gap:0 1rem;margin:0}
+.rows dd,.rows dt{padding:.68rem 0;margin:0;border-top:1px solid var(--faint)}
+.ruler{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.ruler button{font:500 .83rem/1.5 var(--mono);padding:.15rem;background:#fbfcf8;min-height:2.1rem}
+.ruler button[data-clip=yes]{text-decoration:underline;text-underline-offset:.23em}
+.cmdline{font-size:.89rem;line-height:1.5;padding:.72rem .86rem;margin:.8rem 0 1.35rem;color:#edf7f0;background:#24312d;white-space:pre-wrap}
+.shell .cmdline:before{content:"$ ";color:#a5d5c4}
+.views button,.rseg button{flex:1}
+.readings{margin:1rem 0 .4rem;align-items:baseline;flex-wrap:wrap}
+.readings strong{font-size:1.55rem;color:var(--green)}
+.readings span{font-size:.87rem}
+.charbar{display:flex;height:1rem;background:#e2e4d9;margin:0 0 .85rem}
+.charbar i{display:block;background:var(--green);width:1.844%}
+.charbar i:nth-child(2){background:repeating-linear-gradient(135deg,#dbded5 0 4px,#e5e8df 4px 8px);flex:1}
+.path{margin-top:.72rem;overflow-wrap:anywhere}
+.roundgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+.roundgrid button{padding:.68rem .1rem}
+.roundgrid button>*{display:block;color:inherit;line-height:1.55}
+.roundgrid small,.roundgrid span{font-size:.78rem}
+.roundgrid strong{font-size:.95rem;margin:.24rem 0}
+.workline{margin-top:.95rem;border-top:1px solid var(--faint);padding-top:.72rem}
+.workline b{display:block;font-size:.84rem;color:var(--green)}
+.workline code,.workline span{display:block}
+.workline code{margin-top:.25rem}
+.workline span{font-size:.92rem;color:#41493f;margin-top:.32rem}
+.history{margin:1.05rem 0 .6rem}
+.history>div{grid-template-columns:8rem 1fr}
+#answerrow{background:#f2e2d5}
+.outercall{margin:.4rem 0 .64rem;color:#494d46}
+.braced{border-bottom:1px solid #afb8a9;padding:0 0 .85rem;margin:.6rem 0 1.1rem}
+.segments{display:grid;grid-template-columns:6fr 21fr;gap:4px;margin-bottom:.33rem}
+.segments span{color:var(--green);text-align:center;border-top:2px solid var(--green);padding:.55rem 0 .25rem;font-size:.86rem;font-weight:700}
+.segments span:last-child{color:var(--blue);border-color:var(--blue)}
+.ticks{display:grid;grid-template-columns:repeat(27,1fr);gap:3px}
+.ticks i{background:#d2d8cf;height:2.6rem}
+.ticks i.on{background:var(--green)}
+.ticks i.on:nth-child(n+7){background:var(--blue)}
+.state{margin-top:.9rem;font-size:.93rem}
+.state p{margin-top:.34rem}
+.bands,.lane>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
+.bands{font-size:.9rem;font-weight:650;text-align:center}
+.lane{border-top:1px solid var(--faint);padding:.82rem 0 .45rem;margin-top:.77rem}
+.lane b{display:block;font-size:.89rem;margin-bottom:.6rem}
+.lane span{min-height:4.1rem;display:grid;text-align:center;padding:.38rem;place-content:center;position:relative;font-size:.91rem;line-height:1.48;background:#f3e4d8}
+.lane span+span{background:#dce9e1}
+.lane span+span+span{background:#dfe7ed}
+.lane span:not(:last-child):after{content:"→";position:absolute;left:100%;width:1.4rem;top:50%;transform:translateY(-50%);color:#626b64}
+.lane small{display:block;margin-top:.48rem}
+.refs p{font:400 .92rem/1.9 var(--sans);letter-spacing:0}
+.essay{padding-top:clamp(2rem,4vw,3.7rem)}
+.essay-head{margin-bottom:1.68rem;padding-bottom:1.35rem}
+.essay h1{margin-bottom:.9rem}
+@media(max-width:80.99rem){
+  .post .outline{padding:0;margin:0 0 1.55rem;border-bottom:0}
+  .post .outline p{display:none}
+  .post .outline ol{display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-size:.84rem}
+  .outline li+li{margin:0}
 }
-@media(max-width:23.5rem){.dates .picked:after{display:none}.duo{gap:.65rem}.query{min-height:6.2em}.caption{font-size:.79rem}.numbers{font-size:.79rem}}
-@media print{.prose figure,.sequence section{break-inside:avoid;print-color-adjust:exact}.knob input{display:none}}
+@media(max-width:44rem){
+  .demo,.paper{padding:1rem .92rem}
+  .prose .demo,.prose .paper,.prose figure,.inventory{font-size:.91rem}
+  .strip{gap:.38rem;flex-wrap:wrap;margin-bottom:.72rem}
+  .strip>b{font-size:.98rem}
+  .seg{font-size:.8rem}
+  .seg button{padding:.34rem .52rem}
+  .strip>span,.photofoot,.prose figcaption,.demo small,.outercall{font-size:.77rem}
+  .readout>div,.history>div{grid-template-columns:5rem minmax(0,1fr);gap:.38rem}
+  .history>div{grid-template-columns:6.8rem minmax(0,1fr)}
+  .readout b,.rows dt,.history b{font-size:.81rem}
+  .lineage li{display:block;padding:.52rem 0 .65rem 1.27rem}
+  .lineage li:before,.lineage li:not(:last-child):after{top:1.03rem}
+  .lineage li:not(:last-child):after{bottom:-1.03rem}
+  .inventory dl,.rows{display:block}
+  .inventory dt,.rows dt{display:flex;flex-wrap:wrap;gap:.54rem;align-items:center;padding:.64rem 0 .2rem}
+  .inventory dd,.rows dd{border-top:0;padding:.15rem 0 .75rem}
+  .prose pre{font-size:.79rem;padding:.92rem .84rem}
+  .ruler{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .twopics{gap:.46rem}
+  .twopics span{font-size:.77rem}
+  .roundgrid strong{font-size:.82rem}
+  .roundgrid button small,.roundgrid button span{font-size:.7rem}
+  .roundgrid{gap:.2rem}
+  .segments span{font-size:.76rem}
+  .ticks{gap:2px}.ticks i{height:2rem}
+  .bands,.lane>div{gap:.93rem}
+  .lane span:not(:last-child):after{width:.93rem}
+  .bands,.lane span{font-size:.78rem;line-height:1.55}
+  .lane span{padding:.32rem .1rem}
+  .prose .charbar{height:.82rem}
+  .quiz .twopics button{font-size:.79rem}
+  .prose .player{padding:.85rem}
+}
+@media(max-width:24rem){.player .strip{display:grid}.roundgrid{grid-template-columns:1fr 1fr}.player .strip .seg button{flex:1}.ruler{grid-template-columns:repeat(6,1fr)}}
+@media print{.demo,figure,.paper{break-inside:avoid;print-color-adjust:exact}.prose .loop,.prose .payload{color:var(--ink);background:none}.loop span{color:inherit!important}}.stack>div{display:flex;align-items:center;gap:.38rem;flex-wrap:wrap;font-size:.86rem;margin-bottom:.65rem}
+.stack b{width:3.5rem}
+.stack span{background:#dce8df;color:#174939;padding:.34rem .65rem}
+.stack .newturn{color:#91361c;background:#f4e0d4}
+.stack .newobs{color:#234d6d;background:#dae7ee}
+@media(max-width:37rem){.stack>div{gap:.25rem;font-size:.77rem}.stack b{width:100%}.stack span{padding:.3rem .32rem}}
+
 </style>
 </head>
 <body id="top" class="post">
@@ -116,162 +206,300 @@ h1 .sub b {font-weight:inherit;white-space:nowrap}
         <h1><span class="lead">一条轨迹能告诉我们什么？</span><span class="sub">——RUA、CUA、<b>Code Agent</b> 与 <b>Work Agent</b> 的对比分析</span></h1>
         <p class="byline"><span>徐翔 · Xander Xu</span><time datetime="2026-12-31">2026 年 12 月 31 日</time></p>
       </header>
-      <nav class="outline" aria-label="文章目录">
-        <p>目录</p>
-        <ol><li><a href="#work">Work Agent · 误删的会议</a></li><li><a href="#cua">CUA · 满分的重复动作</a></li><li><a href="#code">Code Agent · 退出码与测试</a></li><li><a href="#rua">RUA · 消失的硬币</a></li><li><a href="#takeaways">一行日志能回答几个问题？</a></li><li><a href="#sources">数据与复算</a></li></ol>
-      </nav>
-      <div class="prose">
-<p>假设你在清洗一批 Agent 轨迹，碰到这样一条。</p>
-<blockquote><p>用户想取消和 Aisha 的下一场会议。Agent 搜了一下日历，找到一场 Risk Management Forum，调用删除接口。接口返回 <code>Event deleted successfully.</code>，Agent 告诉用户，取消好了。</p></blockquote>
-<p>这条数据，你会拿去做监督微调（SFT）吗？</p>
-<p>我少说了两个日期。沙盒里的今天是 11 月 30 日，它删的是 <strong>9 月 12 日</strong>的会。</p>
-<p>更有意思的是，数据里还有一道几乎一样的题。这次它也查了一次，删了一次，会议也叫 Risk Management Forum。它删对了。</p>
-<p>两条轨迹压缩成 <code>search → delete → success</code>，完全一样。我想知道，<strong>从一条轨迹里删掉多少信息，会让一个错误动作看起来和正确动作一模一样？</strong></p>
-<p>带着这个问题，我翻了四类公开记录。Work Agent 在日历上办事，CUA（Computer-Use Agent）操作浏览器，Code Agent 修一个 Python 库，RUA（Robot-Use Agent）控制机械臂往存钱罐里投币。四个名字有重叠，操作日历的 Agent 也可以用鼠标，控制机械臂的 Agent 也可以写代码。这里按任务和交互界面分组，方便追踪一件事从指令到验收，沿途留下了什么证据。</p>
+      <nav class="outline" aria-label="文章目录"><p>目录</p><ol><li><a href="#player">CUA · 看一次输入</a></li><li><a href="#anatomy">一次点击的来历</a></li><li><a href="#parts">轨迹的七类内容</a></li><li><a href="#code">Code · 两份输出</a></li><li><a href="#work">Work · 成组调用</a></li><li><a href="#rua">RUA · 两层循环</a></li><li><a href="#compare">四种交互对照</a></li><li><a href="#sources">源码与数据</a></li></ol></nav>
+<div class="prose"><p>先把自己放在一个操作电脑的 Agent（CUA）的位置。任务是打开 Chrome 的“请勿跟踪”。第 6 步，模型要求输入 <code>do not track</code>。你觉得按完键，搜索框里会是什么？</p>
+<figure class="demo player" id="player">
+  <div class="strip"><b>Chrome 回放</b><div class="seg" aria-label="切换截图"><button id="before" aria-pressed="true">动作前</button><button id="after" aria-pressed="false">动作后</button></div></div>
+  <div class="shot" id="viewport"><img id="screen" src="./frames/05.png" width="1920" height="1080" alt="动作前，Chrome 设置搜索框里已有 Do Not Track"><span id="pointer" hidden></span></div>
+  <div class="photofoot"><span id="frameid">图 5 · 已有一段文字</span><button id="zoom" class="flat" aria-pressed="true">看全屏截图</button></div>
+  <div class="playrow"><button id="prev" aria-label="上一步">←</button><label for="pos" id="count">06 / 15</label><input type="range" min="1" max="15" value="6" id="pos" aria-label="选择轨迹步骤"><button id="next" aria-label="下一步">→</button></div>
+  <div class="readout">
+    <div><b class="ai">模型提出</b><code id="proposal">type("do not track")</code></div>
+    <div><b class="host">程序执行</b><code id="actual">pyautogui.typewrite('do not track', interval=0.03)</code></div>
+    <div><b class="world">屏幕状态</b><span id="observed" aria-live="polite">搜索框里已有 Do Not Track。切到「动作后」看结果。</span></div>
+  </div>
+  <details><summary>看这一行日志的字段</summary><pre id="cjson">{
+  "step_num": 6,
+  "action": "pyautogui.typewrite('do not track', interval=0.03)",
+  "done": false,
+  "screenshot_file": "step_6_20260622@001646720786.png"
+}</pre><small>从原始 JSONL 提取。response 仅展示解析出的工具参数，省略自然语言和空字段。</small></details>
+  <figcaption>图 1　<a href="https://huggingface.co/datasets/UI-MOPD/OSWorld-Eval-Results/blob/a518b8776c172c9456f85b3fa5ef451d326a7969/pyautogui/screenshot/Qwen3-VL-8B-Thinking/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/traj.jsonl">UI-MOPD 在 OSWorld 上的 15 步记录</a>。可拖动进度或按箭头。图来自原始桌面，局部放大和红色点击标记由本页叠加。回放只切换记录，不会操作你的电脑。</figcaption>
+</figure>
+<p>结果是 <strong>Do Not Trackdo not track</strong>。上一步已经输过一次。执行器照着模型的要求逐字键入，既没全选，也没清空。Chrome 把两段文字连在了一起。下一步，模型点了搜索框右边的 ×。</p>
+<p>这几秒里有三件不同的事。模型提出一个动作，一段程序把它变成键盘事件，Chrome 根据光标和原有文字决定结果。要解释这个结果，光读模型说了什么不够，光看最后一张截图也不够。</p>
+<p><strong>把模型和环境接起来、安排它们轮流工作的程序，就是这里说的 harness。</strong>它准备模型能看到的材料，告诉模型可以用哪些工具，把回复变成实际操作，收取反馈，再决定何时请模型做下一次选择。记录器可以在上述任何位置把数据写下来。一次任务从开始到结束留下的这些有序记录，就是我们拿到的 Agent 轨迹。</p>
+<h2 id="anatomy">一条轨迹是怎么长出来的？</h2>
+<p>把回放拨到第 1 步。浏览器还停留在空白新标签页。为了点开右上角的菜单，系统先后做了下面这些事。每一行都标出了谁是作者。</p>
+<figure class="demo pipeline">
+  <div class="strip"><b>拆开第 1 步</b><span>从任务到下一次请求</span></div>
+  <ol class="lineage">
+    <li class="world"><b>任务与环境</b><div><strong>给出要做的事和起点</strong><span>任务文件要求打开“请勿跟踪”。虚拟机返回初始桌面，保存在图 0。</span></div></li>
+    <li class="host"><b>Harness</b><div><strong>拼出第一次模型请求</strong><span>把工具说明和回复格式放入 system，把任务和初始屏幕图像放入 user。模型由此知道自己能做什么、眼前有什么。</span></div></li>
+    <li class="ai"><b>模型</b><div><strong>提出一次点击</strong><span>回复中包含动作描述和工具参数。</span><code>left_click · [986, 81]</code></div></li>
+    <li class="host"><b>动作适配器</b><div><strong>把相对坐标换算成桌面像素</strong><span>将 0 到 999 的坐标按 1920 × 1080 屏幕缩放，取整数。</span><code>pyautogui.click(1895, 87)</code></div></li>
+    <li class="world"><b>桌面环境</b><div><strong>接收点击，菜单展开</strong><span>环境等待界面响应，返回新的屏幕图像和状态。模型本身没有持续盯着桌面。</span></div></li>
+    <li class="log"><b>记录器</b><div><strong>将动作和动作后的截图关联</strong><span>把回复记为 response，命令记为 action，图 1 的文件名记为 screenshot_file。动作时间在执行前采集。</span></div></li>
+    <li class="host"><b>Harness</b><div><strong>拼出第二次模型请求</strong><span>把上次的回复和新图放回历史。现在模型才看得见菜单，可以决定下一步点“设置”。</span></div></li>
+  </ol>
+  <figcaption>图 2　按<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/mm_agents/qwen3vl_agent.py#L198-L311">模型适配器</a>、<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/mm_agents/qwen3vl_agent.py#L382-L398">坐标转换</a>和<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/lib_run_single.py#L27-L69">记录循环</a>还原的流程。公开的 11 次点击坐标都能按该公式复算。切回<a href="#player" id="jump1">第 1 步看菜单</a>。</figcaption>
+</figure>
+<p>先用这条记录做一道小题。<strong>要教一个新模型点开菜单，应该把第 1 行的动作配哪张图？</strong></p>
+<div class="quiz demo" id="quiz"><div class="twopics"><button data-answer="0"><img loading="lazy" src="./frames/00.png" alt="Chrome 空白页，菜单还没打开" width="1920" height="1080"><span>图 0　菜单未展开</span></button><button data-answer="1"><img loading="lazy" src="./frames/01.png" alt="菜单已经弹出" width="1920" height="1080"><span>图 1　菜单已展开</span></button></div>
+<p id="reply" aria-live="polite">选一张图，看看它在这次交互中的位置。</p></div>
+<p>该配图 0。第 1 行的截图字段指向图 1，它记录的是<strong>点完以后</strong>发生了什么。图 1 适合拿来预测第二次点击。做训练数据时，把同一行的图片和动作直接配对，就把时序接反了。</p>
+<p>到第 15 步，模型发出 <code>terminate(success)</code>，适配器把它译成 <code>DONE</code>。运行循环停下，验收器另行检查。按<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/evaluation_examples/examples/chrome/030eeff7-b492-4218-b312-701ec99ee0cc.json#L31-L80">任务配置</a>，它重启浏览器并<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/desktop_env/evaluators/getters/chrome.py#L1535-L1565">读取偏好文件</a>。这次 15 行里的 <code>reward</code> 全为 0，<a href="https://huggingface.co/datasets/UI-MOPD/OSWorld-Eval-Results/blob/a518b8776c172c9456f85b3fa5ef451d326a7969/pyautogui/screenshot/Qwen3-VL-8B-Thinking/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/result.txt">单独保存的总分</a>是 1。请把“停止运行”和“任务做对”看成两次判定。</p>
 
-<h2 id="work">Work Agent · 删错之前，它看到了什么？</h2>
-<p>把 <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/calendar/gpt-4_all_2024-03-21_14-57-26.csv#L55-L61">WorkBench 的两条日志</a>并排摊开。两题都是 GPT-4 在同一个日历初始状态上做的，用户的措辞略有差别。一条问“能帮我取消吗”，另一条直接要求取消。<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/processed/tasks_and_outcomes/v1/calendar_tasks_and_outcomes.csv#L55-L61">标准答案</a>都是删除编号 225 的会议。</p>
-<figure class="pair">
-  <div class="figtitle">同一位参会人，同一个会议名</div>
-  <div class="duo">
-    <div><div class="caption">第 55 行　只查人名</div>
-      <div class="query"><code>query="aisha"</code></div>
-      <ol class="dates"><li>8 月 9 日</li><li>8 月 21 日</li><li>8 月 28 日</li><li>8 月 31 日</li><li class="picked bad">9 月 12 日</li></ol>
-      <p class="decision bad">删掉了 9 月 12 日 11:00 的旧会</p></div>
-    <div><div class="caption">第 61 行　加时间下界</div>
-      <div class="query"><code>query="aisha"<br>time_min="2023-11-30 00:00:00"</code></div>
-      <ol class="dates"><li class="picked good">11 月 30 日</li><li>12 月 1 日</li><li>12 月 6 日</li><li>12 月 7 日</li><li>12 月 12 日</li></ol>
-      <p class="decision good">删掉了 11 月 30 日 12:30 的下一场会</p></div>
-  </div>
-  <figcaption>图 1　按两次工具返回的原顺序列出候选。加粗项是实际删除的会议。两次删除都收到了成功回执。</figcaption>
-</figure>
-<p>为什么左边的列表里一场未来的会议都没有？翻开<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/tools/calendar.py#L49-L89">搜索函数</a>，它在会议名和参会人邮箱里做子串匹配，按原表顺序最多返回五条。那张表从早排到晚。只搜 Aisha，目标会议排在<strong>第 15 位</strong>。</p>
-<p>所以即使给后面的选择器换上一个完美的排序模型，只准从这五条里挑，它照样选不对。但模型当时已经有足够的信息判断一件事，五个日期都过去了。它完全可以再查一次。</p>
-<h3>多给它几个候选，和改一个查询参数，哪个更有用？</h3>
-<p>我取出这次运行里“取消我和某人的下一场会议”这个模板的全部 10 道题。每题都调了两次工具。9 次删除全部返回成功，只有 2 次删对。另外一题，Akira 没有接下来的会议，Agent 补查后收手了。算上这次正确的不操作，一共做对 3 题。</p>
-<p>我用<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/processed/calendar_events.csv">原始日历的 300 条记录</a>重新做了一遍检索。先确认 10 次首次查询返回的会议 ID 和顺序都与日志相同，再做两种改动。一种保留查询，只把返回上限 K 放宽。另一种给缺少时间下界的查询补上当天零点，其他参数保持原样。</p>
-<figure class="experiment" id="retrieval">
-  <div class="figtitle">首次搜索，目标会议能进前几名？</div>
-  <div class="knob"><label for="cutoff">最多返回 <output id="kval" for="cutoff">5</output> 条</label><input type="range" id="cutoff" value="5" min="1" max="20" step="1" aria-label="最多返回的会议条数"></div>
-  <div class="barrow"><span>保留原查询</span><div class="tiles" id="orig"><i data-pos="13">13</i><i data-pos="1" class="hit">1</i><i data-pos="13">13</i><i data-pos="15">15</i><i data-pos="10">10</i><i data-pos="10">10</i><i data-pos="15">15</i><i data-pos="20">20</i><i data-pos="1" class="hit">1</i></div><b id="hits" aria-live="polite">2/9</b></div>
-  <div class="barrow"><span>补时间下界</span><div class="tiles"><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i></div><b>9/9</b></div>
-  <figcaption>图 2　每格是一道有目标会议的题，数字是目标在未截断列表中的名次，深色表示命中。拖动上限可重算。Akira 那题没有目标，不计入分母。同一人的不同问法各计一题。</figcaption>
-  <noscript>原查询在 K 为 5、10、15、20 时，依次命中 2、4、8、9 题。补时间下界后，所有目标都排第一。</noscript>
-</figure>
-<p>原查询把 K 从 5 加到 10，只多找回两场会。要覆盖全部 9 题，得放宽到 20。补上时间下界后，<strong>只返回第一条就能命中全部 9 题</strong>。这个结论只到检索这一步。我没有重跑模型，更不知道它看到正确候选后会不会删对。</p>
-<p>这是 2024 年的一次运行。换一批模型，漏掉时间条件以后，还有多少能自己补救？</p>
-<p>我又从 <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/item_level_results.csv.gz">WorkBench Revisited 的逐题结果</a>里取了同一模板的 24 个模型、240 条记录。按每条记录中<strong>第一次搜索日历</strong>有没有传 <code>time_min</code> 分组。之前查过通讯录也算，另有一条没搜过日历。</p>
-<table><thead><tr><th>首次日历搜索</th><th>最终正确</th><th>产生非预期副作用</th></tr></thead>
-<tbody><tr><th scope="row">带时间下界</th><td>138 / 159（86.8%）</td><td>11 / 159（6.9%）</td></tr>
-<tr><th scope="row">没带时间下界</th><td>32 / 80（40.0%）</td><td>40 / 80（50.0%）</td></tr>
-<tr><th scope="row">没有搜索</th><td>0 / 1</td><td>0 / 1</td></tr></tbody></table>
-<p>我更感兴趣的是第二行答对的 32 条。<strong>其中 30 条后来又用上了时间下界。</strong>把没有下一场会议的题剔除，第二行还剩 72 条。后来补查了时间下界的 28 条全部答对，剩下 44 条全部答错。<strong>如果清洗时一见第一步漏传日期就丢掉整条轨迹，恰好会丢掉这 28 个补查的例子。</strong></p>
-<p>不过，这 28 条只来自 4 个模型。全部 240 条反复用了同一组 10 道题，模型能力和策略也都不同。表里的差距只能说明关联。上面那个只改一个参数的检索实验，才隔离出了这个参数对候选集的影响。</p>
-<h2 id="cua">CUA · 一条满分轨迹，值得模仿几步？</h2>
-<p>换到浏览器。任务很简单，在 Chrome 里打开“请勿跟踪”（Do Not Track）。</p>
-<p><a href="https://huggingface.co/datasets/markov-ai/computer-use/viewer/default/train?row=0">第一份记录</a>共 12 步。第一步调用专用工具打开隐私设置，中间十次点击，最后标记完成。执行状态一列是十二个 <code>success</code>。点开动作代码，第一次点击成功的消息来自这两行。</p>
-<pre><code>pyautogui.click(1307, 787, clicks=1, button='left')
-print("Click Success")</code></pre>
-<p>这句“成功”是执行脚本自己打印的。它甚至没有去读那个开关。</p>
-<p>真正有用的检查在另一份文件里。按 OSWorld <a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/evaluation_examples/examples/chrome/030eeff7-b492-4218-b312-701ec99ee0cc.json#L31-L80">同一任务的公开配置</a>，验收器会重启 Chrome，再<a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/desktop_env/evaluators/getters/chrome.py#L1949-L1979">读取偏好文件</a>，检查 <code>enable_do_not_track</code> 有没有持久保存为真。用户关心的就是第二天重新打开浏览器时，那个开关还在不在。</p>
-<p>这条记录最后得了 1 分。它的 12 个逐步奖励呢？全是 0。我又核了<a href="https://huggingface.co/datasets/markov-ai/computer-use">这个数据集</a>预览里的前 10 条 Chrome 记录，全部满分，合计 87 个逐步奖励，也全是 0。</p>
-<p>查一下 OSWorld 的<a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/desktop_env/desktop_env.py#L616-L665">环境代码</a>，在这个公开版本里，<code>step()</code> 把奖励初始化为 0，最终另调 <code>evaluate()</code> 打分。直接拿逐步奖励求和筛成功轨迹，这十条会一条不剩。两份第三方数据的采集版本未必和这份代码完全相同，实际应先查采集器。</p>
-<p>反过来，把满分轨迹里的所有动作都当正样本呢？看<a href="https://huggingface.co/datasets/mlfoundations-cua-dev/osworld-trajectories/blob/ba28c76d1a943214f7b4464f6b1f073ae06cd778/grpo_stage2/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/traj.jsonl">另一份同题记录</a>。它也拿了 <a href="https://huggingface.co/datasets/mlfoundations-cua-dev/osworld-trajectories/blob/ba28c76d1a943214f7b4464f6b1f073ae06cd778/grpo_stage2/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/result.txt">1 分</a>，这次连同 <code>DONE</code> 记了 31 步。</p>
-<figure class="screenfig">
-  <div class="figtitle">连续八次向下滚动，留下三张不同的截图</div>
-  <div class="film" aria-label="第 17 到 18 步截图相同，第 19 到 23 步截图相同，第 24 步又换了一张">
-    <div><small>17</small><i class="f1">A</i></div><div><small>18</small><i class="f1">A</i></div><div><small>19</small><i class="f2">B</i></div><div><small>20</small><i class="f2">B</i></div><div><small>21</small><i class="f2">B</i></div><div><small>22</small><i class="f2">B</i></div><div><small>23</small><i class="f2">B</i></div><div><small>24</small><i class="f3">C</i></div>
-  </div>
-  <div class="bracket">第 19 至 23 步，间隔 52 秒</div>
-  <figcaption>图 3　八条动作均为 <code>scroll(-200)</code>。字母相同表示该行关联的 PNG 文件指纹相同。时间取动作时间戳之差。完整轨迹中，30 对相邻记录有 8 对动作和截图都相同。</figcaption>
-</figure>
-<p>第 19 到 23 步，它留下了五条相同的滚动记录，每条关联的截图也完全相同。第 25 步才改成点击。截图没变，后台可能还在加载，光看文件没法给这五步逐一判错。可如果照单全收，连续滚五次就会比决定换路的那一次占更多训练样本。</p>
-<p>这里还有个更隐蔽的坑。OSWorld 的<a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/lib_run_single.py#L37-L70">公开记录程序</a>先记时间，执行动作，再把返回的截图与动作写在同一行。按这种格式，同一行配的是 <code>动作 t</code> 和 <code>动作后的画面</code>。拿同一行直接构造“看图预测点击”，模型训练时可能已经看见点击后才弹出的对话框。做模仿学习，要把决定点击时能看到的那张图找回来。</p>
-
-<h2 id="code">Code Agent · 退出码是 0，Bug 还在吗？</h2>
-<p>浏览器上的开关要去偏好文件里找。修代码的任务有个很诱人的便利，Agent 可以自己写一个程序，把要检查的现象打印出来。</p>
-<p>以 SWE-bench Verified 里的 <a href="https://github.com/astropy/astropy/pull/12907">Astropy #12907</a> 为例。两个各自独立的一维模型并排放着，第一个输出只依赖第一个输入，第二个输出只依赖第二个输入。把它们先打包再拼到另一个模型右边，程序算出来的依赖关系却变了。</p>
-<figure class="matrix">
-  <div class="figtitle">换个括号，程序就误报了两处依赖</div>
-  <div class="matpair">
-    <div><span>修复前</span><div class="grid2" aria-label="两行都是 1、1"><i>1</i><i class="wrong">1</i><i class="wrong">1</i><i>1</i></div></div>
-    <div><span>修复后</span><div class="grid2" aria-label="第一行 1、0，第二行 0、1"><i>1</i><i>0</i><i>0</i><i>1</i></div></div>
-  </div>
-  <figcaption>图 4　只取嵌套写法输出矩阵的右下角。行是输出，列是输入。1 表示依赖。修复前多出了两个交叉依赖。</figcaption>
-</figure>
-<p><a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/astropy__astropy-12907/astropy__astropy-12907.traj.json">GPT-5 mini 的那条轨迹</a>里，第 5 次调用运行复现程序，矩阵右下角全是 1。第 6 次调用把拼接时的整块赋值从 <code>= 1</code> 改成 <code>= right</code>，保留传进来的子矩阵，然后再跑一遍，交叉项变成 0。</p>
-<p>两次程序退出码都是 0。复现程序只是把矩阵打印出来，Bug 存在时它也会正常退出。甚至更早的第一步，<code>grep</code> 报了不认识的选项，外层命令末尾跟着 <code>|| true</code>，退出码照样是 0。</p>
-<p><a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/astropy__astropy-12907/astropy__astropy-12907.traj.json">Qwen3-Coder 的那条轨迹</a>做了同一处核心修改。它还把“直接组合和嵌套组合应相等”写成了回归测试。第 10 次调用跑出 11 项通过，第 11 次追加测试，第 12 次单测新增项，随后全文件 12 项通过。多出来的那个绿色对勾，代表它改动了测试集合。</p>
-<p>再把终端里的“通过”与<a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/astropy__astropy-12907/report.json">Qwen3-Coder</a> 和 <a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/astropy__astropy-12907/report.json">GPT-5 mini</a> 的外部评测报告对照，两份提交都通过 2 个原先失败的用例和 13 个需要保持通过的用例。自测、提交、外部验收，三者在不同的地方留下证据。</p>
-<p>我还把两份提交各 500 道题的调用次数和结果按题号对齐。同一套题里，两次运行中，未解出任务的调用次数中位数都更高。</p>
-<table><thead><tr><th>公开运行</th><th>解出题的调用中位数</th><th>未解出题的调用中位数</th></tr></thead><tbody>
-<tr><th scope="row">Qwen3-Coder</th><td>38 次（277 题）</td><td>62 次（223 题）</td></tr>
-<tr><th scope="row">GPT-5 mini</th><td>11 次（299 题）</td><td>15 次（201 题）</td></tr>
-</tbody></table>
-<p>看到这个结果，很容易想把预算砍掉一半。可难题本来就可能拖得更久，解出来的题又会提前停。只看 Qwen3-Coder 恰好调用 46 次的 16 道题，一半解出，一半没解出。要知道多给几步有没有用，得从同一个中间状态分叉，给不同预算再试。</p>
-<h2 id="rua">RUA · 机械臂抬高了，硬币呢？</h2>
-<p>最后看一条我最想重放的轨迹。<a href="https://arxiv.org/abs/2609.12541">Agent as Policy</a> 在 RoboDojo 仿真环境里控制两条机械臂，要把一枚硬币从支架上取下来，投进存钱罐。</p>
-<p>如果把<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/viewer/robodojo/evaluated?row=7">这局记录</a>交给做不同事情的三个人，让他们告诉我轨迹有多长，可能会得到三个答案。</p>
-<figure class="clocks">
-  <div class="figtitle">同一次投币，三种计数</div>
-  <div class="numbers"><div><strong>20</strong>条事件<small>含启动和 4 条消息</small></div><div><strong>15</strong>次工具调用<small>3 次测量、11 次运行、1 次评估</small></div><div><strong>245</strong>个评测动作<small>预算为 300 个动作</small></div></div>
-  <figcaption>图 5　工具调用包含在事件里，一次运行又能展开成多个控制步。模拟时间走了 9.8 秒，实际耗时约 234 秒。该仿真在模型思考时暂停。</figcaption>
-</figure>
-<p>下面按原始事件编号看三次尝试。先把“投币”这个大目标缩小到一个很具体的问题，<strong>抬手的时候，硬币有没有跟着走？</strong></p>
-<div class="sequence">
-  <section><div class="step">08</div><div><h3>报错了，但夹爪确实动过</h3><p>左爪间距从 88.7 毫米缩到 0.9 毫米，低于这次抓取检查要求的最小间距 1.5 毫米。工具报错，后续抬升中止。这次闭合已经消耗了 7 个控制步。若按“工具失败，状态不变”来重放，下一步就会从一只张开的手开始。</p></div></section>
-  <section><div class="step">12–13</div><div><h3>抬升执行成功，模型却报告硬币滑了</h3><p>这次闭合和上移 100 毫米打包执行，返回 <code>ok=true</code>。末端到目标位置的误差只有 0.1 毫米，抬完时左爪间距为 0.8 毫米。下一条消息里，模型判断硬币在抬升时滑落。</p><p>这两个读数测的是手。日志还缺一个关键的中间读数，闭合之后、抬升之前的夹距。仅凭末帧和模型的描述，很难区分一开始就没夹牢，还是抬到一半才掉。</p></div></section>
-  <section><div class="step">14–16</div><div><h3>拆成两段，先试提 25 毫米</h3><p>重新测量、调整抓取位姿后，Agent 先小幅试提，又上移 90 毫米。两段末尾的夹距都是 28.3 毫米。现在中间多了一个可以停下来检查的时刻。这次同时改了抓取位姿，无法把变化单独归功于分段。</p></div></section>
-  <section><div class="step">17–19</div><div><h3>回位，结束</h3><p>还剩 88 个动作。模型判断交接、对准投入口再回位的预算不够，选择回位，用掉 33 个动作。最后一次评估调用本身成功，模型自报失败，独立判定当时仍在等待。最终记录为 <code>fail</code>，部分得分 0.2。</p></div></section>
+<h2 id="parts">哪些东西属于轨迹？</h2>
+<p>如果我来实现一个最小的 harness，我会先写下面这段循环。为了看清数据从哪里来，这里把重试、并发和异常处理都省掉了。</p>
+<pre class="loop"><code><span class="cm"># 示意代码，不依赖某个框架</span>
+obs = env.reset()
+history = []
+while within_budget():
+    <span class="hh">request = build(task, tools, history, obs)</span>
+    <span class="mm">reply = model(request)</span>
+    actions = parse(reply)
+    if should_finish(reply):
+        log_finish(reply)
+        break
+    <span class="ee">result = execute(env, actions)</span>
+    history = remember(history, obs, reply)
+    obs = select_feedback(result)
+    record_step(reply, actions, result, obs)
+    if result.done:
+        break
+save_score(evaluate(env))</code></pre>
+<p>循环转一圈，系统就有了一段新的历史。要看清它怎么积累，可以把前两次请求简写成下面两行。</p>
+<div class="stack demo"><div><b>请求 1</b><span>工具说明</span><span>任务 + 图 0</span></div><div><b>请求 2</b><span>工具说明</span><span>任务 + 图 0</span><span class="newturn">点击回复</span><span class="newobs">图 1</span></div><small>这是按信息来源简写的请求。图像可经过缩放。轮次变长后，该适配器只保留最近几轮的图像，较早的动作改用文字表示。</small></div>
+<p>这里最值得分开的，是 <code>result</code>、<code>obs</code> 和 <code>request</code>。工具可能返回一大堆东西，harness 从中挑出一部分作为反馈。它再把反馈和指令、历史、工具说明拼起来，形成下次请求。日志可以保留三者中的任何一种，甚至只留下文件名。</p>
+<details class="inventory" open><summary>按来源查字段与用途</summary>
+<dl>
+<dt>任务与初态 <code>task · reset</code></dt><dd>用户或评测集给目标，环境给初始状态。相同指令落在不同的页面、代码版本或数据库里，需要不同动作。</dd>
+<dt>规则与能力 <code>system · tools · config</code></dt><dd>开发者定义允许的工具、参数格式、预算和停机条件。部分配置只供程序读取，模型未必见过步数上限。</dd>
+<dt>本轮上下文 <code>messages · images</code></dt><dd>harness 从历史和新观察中选择、压缩、排列，回答“当时依据什么做决定”。名为 user 的消息也可能是程序补进来的截图。</dd>
+<dt>模型回复 <code>content · tool_calls</code></dt><dd>模型生成公开文字、工具名和参数。计划、自我解释有时也写在这里，它们无法完整还原模型内部的推理。</dd>
+<dt>执行与反馈 <code>action · observation</code></dt><dd>适配器检查和翻译参数，执行器真正操作环境。工具返回文本、图像、报错或结构化数据。调用 ID 把请求和相应结果连在一起。</dd>
+<dt>运行记录 <code>timestamp · usage · exit</code></dt><dd>程序或服务记录时间、用量、截断和退出原因，方便复查资源消耗，以及为什么没有下一步。</dd>
+<dt>产物与验收 <code>patch · state · score</code></dt><dd>文件、数据库变更或物体状态是执行留下的结果。独立评测可以事后给分，也可能没有评测器。这部分常在另一份文件里。</dd>
+</dl></details>
+<p>这是一份阅读顺序。碰到新格式，先问谁产生了这个值、在什么时刻产生、交给了谁。下面换三种 harness，看看同一个循环会在哪里变形。</p>
+<h2 id="code">Code Agent · 一次命令留下两份输出</h2>
+<p>用 mini-SWE-agent 修 Astropy 的一个问题。把两个互相独立的模型打包组合后，程序误报了依赖关系。模型需要找到实现、改代码、交补丁。它第一次做的事情是找文件。</p>
+<div class="paper">
+  <div class="strip"><b>第 1 次模型调用</b><span>同一个 ID 连接请求和结果</span></div>
+  <dl class="rows">
+  <dt class="ai">模型给出的调用</dt><dd><code>bash · call_2579545</code><span>在非测试 Python 文件中查找函数定义。</span></dd>
+  <dt class="host">解析器交给容器</dt><dd><code>find . -name "*.py" | grep -v test | xargs grep -l "def separability_matrix"</code></dd>
+  <dt class="world">终端返回</dt><dd><code>./astropy/modeling/separable.py</code><span>进程退出码为 0。</span></dd>
+  <dt class="host">下一轮的消息</dt><dd><code>role = tool · tool_call_id = call_2579545</code><span>模板把退出码和路径写进 content。下一轮，模型根据这条路径要求读文件。</span></dd>
+  </dl>
 </div>
-<p>如果只保留成功轨迹，这段“失败后改成小幅试提”的过程就没了。再看 RoboDojo 公开表按原顺序的前 30 局。16 局成功里有 11 局至少报过一次工具错误，14 局失败里也都报过错。把“出现过工具报错”当成整条剔除条件，在这个小样本里，16 条成功记录只能留下 5 条。</p>
-<p>回到投币。我想先做一次很短的回放。假如有编号 12 的事件开始前的模拟器快照，就从那里出发，固定动作和随机状态，不让模型重新推理，把闭合到抬升这一小段重放几次。逐帧对齐手、硬币、接触和评估器状态。先看原来的动作能不能复现原来的现象，再去改抬升速度或者插入一次检查。</p>
-<p>这一步还没做。公开的<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/0286d531c69037c3a23f25784cc010a58eb20375/videos/s0_l000_deposit_coin/head.mp4">头部录像</a>和<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/0286d531c69037c3a23f25784cc010a58eb20375/videos/s0_l000_deposit_coin/left_wrist.mp4">腕部录像</a>适合定位时段。要做上面的实验，还需要能恢复物理状态的快照和对应的控制输入。把录像倒回去看一遍，回答不了“换个动作会怎样”。</p>
+<p>这次运行只给模型注册了一种工具 <code>bash</code>。搜索、读文件、改代码、跑测试都是它的参数。每次命令在同一个容器里启动新的进程。刚改过的文件还在，上一条命令里临时切换的工作目录却未必带到下一条。<strong>环境能记住的东西，和模型靠消息记住的东西，分属两处。</strong></p>
+<p>到了第 17 轮，模型跑了一组更大的测试。假如把原始输出全放进下一轮，这一次就要塞进 27 万多个字符。这正是日志和模型输入分开的地方。</p>
+<figure class="demo shell" id="shell">
+  <div class="strip"><b>从 24 轮里选一轮</b><span id="cnum">第 17 轮 · 跑整个模块</span></div>
+  <div class="ruler" id="codebuttons" aria-label="选择模型调用"><button data-n="1" data-clip="no" title="定位函数" aria-label="第 1 轮，定位函数" aria-pressed="false">1</button><button data-n="2" data-clip="no" title="读取源码" aria-label="第 2 轮，读取源码" aria-pressed="false">2</button><button data-n="3" data-clip="no" title="跑原测试" aria-label="第 3 轮，跑原测试" aria-pressed="false">3</button><button data-n="4" data-clip="no" title="复现问题" aria-label="第 4 轮，复现问题" aria-pressed="false">4</button><button data-n="5" data-clip="no" title="修改实现" aria-label="第 5 轮，修改实现" aria-pressed="false">5</button><button data-n="6" data-clip="no" title="重跑示例" aria-label="第 6 轮，重跑示例" aria-pressed="false">6</button><button data-n="7" data-clip="no" title="重跑测试" aria-label="第 7 轮，重跑测试" aria-pressed="false">7</button><button data-n="8" data-clip="no" title="查看测试" aria-label="第 8 轮，查看测试" aria-pressed="false">8</button><button data-n="9" data-clip="no" title="补查组合" aria-label="第 9 轮，补查组合" aria-pressed="false">9</button><button data-n="10" data-clip="no" title="检查依赖" aria-label="第 10 轮，检查依赖" aria-pressed="false">10</button><button data-n="11" data-clip="no" title="对照写法" aria-label="第 11 轮，对照写法" aria-pressed="false">11</button><button data-n="12" data-clip="no" title="深层嵌套" aria-label="第 12 轮，深层嵌套" aria-pressed="false">12</button><button data-n="13" data-clip="no" title="寻找实现" aria-label="第 13 轮，寻找实现" aria-pressed="false">13</button><button data-n="14" data-clip="no" title="读基类" aria-label="第 14 轮，读基类" aria-pressed="false">14</button><button data-n="15" data-clip="no" title="查调用点" aria-label="第 15 轮，查调用点" aria-pressed="false">15</button><button data-n="16" data-clip="no" title="对照补丁" aria-label="第 16 轮，对照补丁" aria-pressed="false">16</button><button data-n="17" data-clip="yes" title="跑整个模块" aria-label="第 17 轮，跑整个模块" aria-pressed="true">17</button><button data-n="18" data-clip="yes" title="还原再测" aria-label="第 18 轮，还原再测" aria-pressed="false">18</button><button data-n="19" data-clip="no" title="重新修改" aria-label="第 19 轮，重新修改" aria-pressed="false">19</button><button data-n="20" data-clip="no" title="核对差异" aria-label="第 20 轮，核对差异" aria-pressed="false">20</button><button data-n="21" data-clip="no" title="查看状态" aria-label="第 21 轮，查看状态" aria-pressed="false">21</button><button data-n="22" data-clip="no" title="导出补丁" aria-label="第 22 轮，导出补丁" aria-pressed="false">22</button><button data-n="23" data-clip="no" title="读取补丁" aria-label="第 23 轮，读取补丁" aria-pressed="false">23</button><button data-n="24" data-clip="no" title="正式提交" aria-label="第 24 轮，正式提交" aria-pressed="false">24</button></div>
+  <div class="cmdline" id="command">pytest astropy/modeling/</div>
+  <div class="seg views"><button id="logview" aria-pressed="false">日志保留</button><button id="inputview" aria-pressed="true">发往下一轮</button></div>
+  <div class="readings"><strong id="nchars">10,000</strong><span id="nunit">/ 271,169 个原始输出字符</span></div>
+  <div class="charbar" id="charbar"><i></i><i></i><i></i></div>
+  <p class="remark" id="cwhy" aria-live="polite">头尾各保留 5,000 个字符，中间 261,169 个省略。另加截断提醒和退出码。</p>
+  <div class="path" id="path">messages[35].content</div>
+  <figcaption>图 3　<a href="https://github.com/SWE-bench-submissions/verified_20260901_mini-v2.4.2_gemini-3-5-flash/blob/efe2377949a0ac93c299e4d4b739593226c09ff5/astropy__astropy-12907/astropy__astropy-12907.traj.json">真实轨迹</a>的全部 24 轮。长命令按用途简写，带下划线的是触发截断的轮次。绿色表示所选视图里保留的原始字符。统计不含模板、警告和标签，单位是字符。试试第 2、17、24 轮。</figcaption>
+</figure>
+<p>打开<a href="https://github.com/SWE-agent/mini-swe-agent/blob/674e908f9e580919a2380b904feb7fa007754574/src/minisweagent/models/utils/actions_toolcall.py#L89-L107">生成工具消息的函数</a>，一次执行会产生两个版本。完整终端输出写进 <code>extra.raw_output</code>，便于事后调试。用模板处理过的文本放在 <code>content</code>，供下一轮使用。<a href="https://github.com/SWE-agent/mini-swe-agent/blob/674e908f9e580919a2380b904feb7fa007754574/src/minisweagent/models/litellm_model.py#L64-L85">准备请求时</a>，程序会移除整块 <code>extra</code>，又在消息列表之外单独传入工具定义。</p>
+<p>所以，拿着完整日志看到某条报错时，先查一件事。那一行是在头尾，还是在被省略的中间？如果在中间，单凭这次返回，模型无从读到它。我们复盘时掌握的信息比当时做决定的模型多。</p>
+<p>最后一轮也很特别。容器识别到约定的提交标志和零退出码，把后面的补丁存成 <code>role=exit</code>。这一轮没有普通的工具回执。全局刚好是 <strong>2 条开场消息 + 24 条模型回复 + 23 条工具回执 + 1 条退出记录 = 50 条消息</strong>。评测补丁是否修好问题的<a href="https://github.com/SWE-bench-submissions/verified_20260901_mini-v2.4.2_gemini-3-5-flash/blob/efe2377949a0ac93c299e4d4b739593226c09ff5/astropy__astropy-12907/report.json">测试报告</a>还在另一个文件里。</p>
 
-<h2 id="takeaways">一行日志能回答几个问题？</h2>
-<p>读到这里，我对“有一百万步轨迹”这种说法会多问一句。这里面有多少次，Agent 看到了一个新结果，而且还有机会据此改变下一步？</p>
-<p>一次日历搜索能返回五个候选。一次终端调用可以同时修改代码、执行程序、打印结果。一次机械臂调用可以包含闭合和抬升。即使每条记录都有时间戳，记录行数、动作次数和重新决策的机会也对不上。</p>
-<table><thead><tr><th>任务</th><th>保留什么，才能还原当时的决定</th><th>另查什么，才能判断结果</th></tr></thead>
-<tbody><tr><th scope="row">Work Agent</th><td>当时的日期、过滤条件、实际返回的候选和顺序</td><td>写入对象的 ID、前后日历差异、有没有误删</td></tr>
-<tr><th scope="row">CUA</th><td>操作前的屏幕、可访问性树、坐标和动作时间</td><td>界面变化、重启后的偏好值</td></tr>
-<tr><th scope="row">Code Agent</th><td>起始版本、读到的文件、命令及完整输出</td><td>实际补丁、测试集合版本、独立测试结果</td></tr>
-<tr><th scope="row">RUA</th><td>模型收到的视图、指令分段、夹距和剩余预算</td><td>物体位姿、接触、任务谓词和控制时钟</td></tr></tbody></table>
-<p>如果让我重新设计轨迹采集，我会把<strong>当时可见的信息</strong>和<strong>事后用于验证的信息</strong>分开存，用同一个事件编号和时间范围关联起来。前者决定能拿什么训练策略，后者决定能把结果查到多细。举个最直接的例子，仿真器知道硬币的精确位置，可以拿来给抓取打分。部署时模型若只有相机，就别在训练输入里悄悄把这个位置塞给它。</p>
-<p>开头问那条删错会议的轨迹能不能拿来做 SFT。我的答案是，最后那次删除不能当正例，<strong>删除之前的那一刻值得留下来。</strong></p>
-<p>把时间停在 11 月 30 日。日历接口返回了五场已经过去的会议。你不需要知道第 15 条记录是什么，就能判断眼前这五场都不该删。我会保留这个上下文，把下一步的训练目标写成“补上日期，再查一次”，明确标为人工修订，原始失败记录另存。要找真实的补查示范，往后翻五行就是 Akira 那一题。</p>
-<p>最值得留下的，恰好是第一次查错之后、按下删除之前的那一刻。</p>
+<h2 id="work">Work Agent · 两次搜索，中间没有模型</h2>
+<p>接下来，给日历里的下一场每日站会改名。WorkBench 把日历搜索和修改包装成有名字、有参数的 API。模型可以一次提出几项调用。回放下面的真实记录时，留意第二轮有几个选择机会。</p>
+<figure class="demo desk" id="desk">
+  <div class="strip"><b>给一场会议改名</b><span>4 轮回复 · 5 条记录</span></div>
+  <div class="roundgrid" aria-label="选择日历任务的轮次">
+   <button data-w="0" aria-pressed="false"><small>第 1 轮</small><strong>初查</strong><span>第 1 行</span></button>
+   <button data-w="1" aria-pressed="true"><small>第 2 轮</small><strong>换词再查</strong><span>第 2、3 行</span></button>
+   <button data-w="2" aria-pressed="false"><small>第 3 轮</small><strong>改名</strong><span>第 4 行</span></button>
+   <button data-w="3" aria-pressed="false"><small>第 4 轮</small><strong>答复</strong><span>第 5 行</span></button>
+  </div>
+  <div id="workrows" aria-live="polite"><div class="workline"><b>第 2 行 · 同一回复的第一个调用</b><code>search_events("daily", 从 11/30 起)</code><span>找到编号 00000086 的站会，12 月 11 日 11:30。结果暂存。</span></div><div class="workline"><b>第 3 行 · 同一回复的第二个调用</b><code>search_events("standup", 从 11/30 起)</code><span>结果为空。两项结果现在一起加入对话，等待第三轮。</span></div></div>
+  <figcaption>图 4　<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/calendar/claude-fable-5_all_2026-06-09_22-13-47.csv.gz">2026 年 6 月日历日志</a>的第 45 条任务。下方行号只在这条任务的 trace 里计数。中文是对照说明，参数及结果选取自原记录。</figcaption>
+</figure>
+<p>第一轮限在 11 月 30 日到 12 月 7 日，没找到会。第二轮，模型在同一条回复里去掉日期上界，提出 <code>daily</code> 和 <code>standup</code> 两个查询。第一个已经找到了 12 月 11 日的会。为什么还要再搜？</p>
+<p><strong>第二个查询在第一个查询返回之前就已经写好了。</strong>这里的 harness 按顺序执行两项请求，各记一行，最后把两条回执一起交给模型。直到第三轮，模型才有机会用搜到的编号 <code>00000086</code> 修改会议。</p>
+<p>再看一个比行数更容易误导人的字段。下面是相同任务的第二轮。切换两个视角，看看名为 <code>llm_input</code> 的字段里多了什么。</p>
+<figure class="demo" id="leak">
+  <div class="seg views"><button id="sent" aria-pressed="true">请求发出时</button><button id="saved" aria-pressed="false">日志写入时</button></div>
+  <div class="history" id="hist">
+    <div class="host" id="systemrow"><b>system + tools</b><span>当前时间等规则、工具定义</span></div>
+    <div><b>user</b><span>把下一场每日站会改名</span></div>
+    <div class="ai"><b>assistant</b><span>搜索 stand-up，限定日期</span></div>
+    <div class="world"><b>tool</b><span>返回空列表 []</span></div>
+    <div class="ai" id="answerrow" hidden><b>assistant</b><span>本轮答案已经在这里了。查 daily 和 standup</span></div>
+  </div>
+  <p class="remark" id="leaknote" aria-live="polite">请求里只有上一轮及更早的历史。程序另外拼入系统提示，单独传入工具定义。</p>
+  <figcaption>图 5　请求侧依<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/evals/agent.py#L236-L258">调用代码</a>重建，日志侧按实际保存的角色顺序简写。<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/evals/agent.py#L589-L628">记录器</a>先追加本轮回复，再保存 llm_input，最后才一起追加工具回执。</figcaption>
+</figure>
+<p>我检查了该文件的 110 道题。从每题最终对话里的 assistant 消息加上最后答复，数到 351 次逻辑回复。按日志行数却有 396 条，其中 286 条是工具记录，110 条是最终答复。<strong>286 条工具记录的 llm_input，全都已经含有本行对应的调用 ID。</strong>如果按字段名直接把它当输入，让模型学着预测这次调用，就把答案放进了题面。</p>
+<p>对这个具体版本，正确的拆法是先把同一条回复提出的多个调用合回去。取生成这条回复之前的历史作为输入，整条回复作为目标。工具返回要留给下一轮。最后答复走另一条记录分支，要保留它之前的最后一条工具回执。</p>
+<h2 id="rua">RUA · 机械臂动了 27 步，模型能插几次手？</h2>
+<p>最后看操作机器人的 Agent（RUA）。任务是从支架上取下硬币，投入右边的存钱罐，再让双臂回到起始位置。这个案例有个有趣的地方。负责调用模型的是写代码也能用的 <strong>Codex</strong>。它通过机器人工具服务接入仿真器。模型给出的是抓取和移动指令，下面还有一个控制循环负责驱动双臂。</p>
+<figure class="real">
+  <div class="twopics"><div><img loading="lazy" src="./frames/frame_first.jpg" alt="仿真桌面左侧的硬币和右侧的粉色存钱罐" width="640" height="480"><span>整局开始</span></div><div><img loading="lazy" src="./frames/frame_last.jpg" alt="仿真结束时左臂与存钱罐仍有距离" width="640" height="480"><span>整局结束</span></div></div>
+  <figcaption>图 6　RoboDojo 仿真投币的首尾帧，取自 <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/viewer/robodojo/evaluated?row=7">Agent as Policy 的投币记录</a>。可查看<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/main/videos/s0_l000_deposit_coin/head.mp4">头部录像</a>和<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/main/videos/s0_l000_deposit_coin/left_wrist.mp4">左腕录像</a>。下文讨论的是这局中间的一次调用。</figcaption>
+</figure>
+<p>开局时，启动程序已经<a href="https://github.com/agent-as-policy-2026/agent-as-policy/blob/ec6cba9de4de24060ad9bb10e89e666da6fd8b06/robodojo/AGP/agp_runtime/agp_core/preload.py#L16-L50">取回任务和第一次观察</a>，把任务说明、工具用法、预算、初始状态和三张相机图送给模型。所以看不到第一次 <code>observe()</code> 调用，也不能推断模型是闭着眼睛开始的。</p>
+<p>把记录停在编号 12 的事件。工具 <code>run</code> 收到这样一份请求。<code>o10</code> 标识这次动作所依据的观察。第一段让左爪闭合并检查间距，第二段向上移动 0.10 米。<code>lw top</code> 选择结束时返回的左腕和顶视图。</p>
+<pre class="payload"><code>{
+  "observation_id": "o10",
+  "steps": ["L close gap&gt;5", "L d 0,0,.10 retreat"],
+  "show": "lw top"
+}</code></pre>
+<figure class="demo robot">
+<div class="strip"><b>把一次 run 展开</b><span>事件 12 · 原始编号从 0 起</span></div>
+<div class="outercall"><span>模型交出一条指令</span><span>模型收到一次回执</span></div>
+<div class="braced"><div class="segments"><span>夹住 · 6 步</span><span>上移 · 21 步</span></div><div id="ticks" class="ticks" role="img" aria-label="6 个闭合控制步接 21 个抬升控制步"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="seg rseg"><button data-r="0" aria-pressed="false">执行前</button><button data-r="1" aria-pressed="true">闭合后</button><button data-r="2" aria-pressed="false">抬升后</button></div>
+<div class="state" id="state" aria-live="polite"><strong>第 6 步 · 执行器做检查</strong><p>执行器检查夹距等条件，允许继续。此时没有再次询问模型。回执保留了闭合摘要，没有单列这一刻的夹距。</p></div>
+<figcaption>图 7　每格一个仿真控制步，每步 0.04 秒。两段共用 1.08 秒仿真时间。这里只显示记录能确定的边界，不插值猜测中间夹距。</figcaption>
+</figure>
+<p>关键在于<strong>两个不同频率的循环</strong>。外层 Codex 组织模型与工具的对话。内层机器人程序会逐步送出控制指令，读取反馈，必要时提前中止。第 6 步结束时，内层能根据条件决定继续或停止，外层模型在这次调用里没有重新选动作的机会。</p>
+<p>这也解释了为什么日志里看起来有个矛盾。明明写了 <code>gap&gt;5</code>，结果却是 <code>ok=true</code>、<code>gap_mm=0.8</code>。检查发生在闭合后，0.8 毫米来自抬升结束后。<a href="https://github.com/agent-as-policy-2026/agent-as-policy/blob/ec6cba9de4de24060ad9bb10e89e666da6fd8b06/robodojo/AGP/agp_runtime/agp_core/runner.py#L526-L612">执行器构造回执时</a>去掉了每段摘要里的完整观察，只在外面放回最后一次观察。两者相隔 21 个控制步。</p>
+<p>而且，<a href="https://github.com/agent-as-policy-2026/agent-as-policy/blob/ec6cba9de4de24060ad9bb10e89e666da6fd8b06/robodojo/AGP/agp_runtime/agp_core/compact.py#L63-L105">这个 RGB 模式下的夹距来自腕部图像估算</a>。下一条消息里，模型报告硬币滑落。这里有三种不同来源的信息，程序的条件检查、图像估计、模型对结果的解释。只看最终夹距，无法确定硬币在第几步脱手。</p>
+<p>如果希望模型在上移前再看一眼，最直接的办法是把闭合和上移拆成两次调用，先返回闭合后的图，等它再做选择。如果只想事后诊断，则可以让记录器多存一张中间图。<strong>给记录器加一张图，会改变我们能查到什么。把图送回模型并允许它重新选动作，才会改变它当时能做什么。</strong></p>
+<p>整局共有 20 条事件，包含 1 次启动、4 条对外消息和 15 次工具调用。仿真器数到 245 个评测动作。最后的 <code>assess</code> 只记录自评，独立结果为失败、得分 0.2。按<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/blob/robodojo-seed0-v1/documents/prompts/deposit_coin-d3b62dee.md#L201">这局的评分规则</a>，把硬币抬到指定高度就有部分分，满分还要硬币入罐且双臂回位。</p>
 
-<h2 id="sources">数据与复算</h2>
-<p>本文比较不同记录方式能支持什么判断。样本有意选取，任务、模型、工具权限和步长均不统一，不能据此给四类 Agent 排名。所有分数沿用公开记录，本文另做了字段统计和日历检索复算。</p>
-<div class="notes">
-<p><strong>WorkBench</strong>　<a href="https://arxiv.org/abs/2405.00823">原论文</a> · <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/calendar/gpt-4_all_2024-03-21_14-57-26.csv#L52-L61">2024 原始日志</a> · <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/processed/tasks_and_outcomes/v1/calendar_tasks_and_outcomes.csv#L52-L61">v1 真值</a> · <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/README.md#item-level-results">2026 评分说明</a>。筛选模板 <code>Cancel my next meeting with {name}</code>，2026 组取 <code>revisited_2026</code>，按官方 <code>correct</code> 和 <code>unwanted_side_effects</code> 统计。检索下界按会议结束时间判断，保留原查询的上界。两版评分规则有变化，文中没有按年份比较能力。</p>
-<p><strong>OSWorld</strong>　<a href="https://huggingface.co/datasets/markov-ai/computer-use/tree/65d787d1bbaff6c8ebb033d4480be42721526106">Markov AI 数据</a>取 train 的第 0 至 9 行，依次有 12、2、5、4、21、5、4、18、4、12 步。该数据集有成功筛选，不能估计总体成功率。<a href="https://huggingface.co/datasets/mlfoundations-cua-dev/osworld-trajectories/commit/ba28c76d1a943214f7b4464f6b1f073ae06cd778">另一份记录与截图元数据</a>取 <code>grpo_stage2/chrome/030eeff7…</code>，按步号比较相邻动作字符串和关联截图的完整 SHA-256。两套工具接口不同，12 和 31 不能直接比较效率。</p>
-<p><strong>SWE-bench Verified</strong>　两份 mini-SWE-agent 提交按题号连接 <code>_stats/calls.json</code> 与 <code>resolved.json</code>。Qwen3-Coder 480B A35B Instruct，框架 v1.0.0 的<a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/_stats/calls.json">调用</a>和<a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/_stats/resolved.json">结果</a>。GPT-5 mini，框架 v1.7.0 的<a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/_stats/calls.json">调用</a>和<a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/_stats/resolved.json">结果</a>。细读样本均为 <code>astropy__astropy-12907</code>。“调用”按模型 API 计，可包含多条 shell 命令。</p>
-<p><strong>RoboDojo</strong>　沿用 <a href="https://arxiv.org/abs/2612.41437">Robot-Use Agent</a> 这一称谓。实例来自 <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/tree/0286d531c69037c3a23f25784cc010a58eb20375">Agent as Policy 的仿真数据</a>，取 <code>robodojo/evaluated</code> 第 0 至 29 行，均为 layout 0，属于顺序样本。用 <code>tools.errors &gt; 0</code> 标记发生过报错的局，未完成调用不计为报错。<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/blob/main/docs/SCHEMA.md">字段说明</a> · <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/0286d531c69037c3a23f25784cc010a58eb20375/traces/s0_l000_deposit_coin.jsonl.gz">投币原始事件流</a>。事件编号从 0 开始，公开文字只用作模型自述。</p>
-<p><strong>复算脚本</strong>　<a href="./replicate.py" download>下载 replicate.py</a> · <a href="https://github.com/Xander23333/xander23333.github.io/blob/main/blog/posts/agent-trajectories/replicate.py">查看源码</a>。Python 3.10 以上运行 <code>python replicate.py</code>，从固定版本读取日历、逐题结果及代码轨迹。两组视觉数据使用脚本内列出的字段摘录，<code>--visual</code> 可离线复算这部分统计。脚本不运行模型或执行日志里的命令。</p>
+<h2 id="compare">把四个循环停在同一个位置</h2>
+<p>现在，假设模型刚刚给出一次回复。沿着这一条回复往下追，直到下一次需要模型做选择。</p>
+<figure class="demo compare">
+  <div class="strip"><b>从一次回复到下一次决策</b></div>
+  <div class="bands"><span class="ai">① 模型提出</span><span class="host">② 程序执行</span><span class="world">③ 回到模型</span></div>
+  <div class="lane"><b>CUA　·　OSWorld</b><div><span>点相对坐标</span><span>换算像素<br>点击并等待</span><span>新截图</span></div><small>每行挂的是动作后的图。动作前的图在上一时刻。</small></div>
+  <div class="lane"><b>Code　·　mini-SWE-agent</b><div><span>运行 pytest</span><span>容器执行<br>截取输出头尾</span><span>一条工具消息</span></div><small>同一次执行在日志里保留全文，回到模型的只有节选。</small></div>
+  <div class="lane"><b>Work　·　WorkBench</b><div><span>搜两个词</span><span>执行搜索 A<br>再执行搜索 B</span><span>两条回执<br>一起送回</span></div><small>一次回复拆成两行工具记录。中间没有新的模型选择。</small></div>
+  <div class="lane"><b>RUA　·　Agent as Policy</b><div><span>闭合再抬升</span><span>6 步 + 21 步<br>中间做检查</span><span>两段摘要<br>末次观察和图</span></div><small>内层控制仍在用反馈，外层模型只收到这次调用的结果。</small></div>
+  <figcaption>图 8　每一行截取上文一次具体交互，横向是数据流向，宽度不表示时间。四个名称描述任务和接口，不能据此断言每类系统只有一种实现。</figcaption>
+</figure>
+<p>试着把那场站会交给一个只能操作界面的 Agent。用户的目标没变，原来的 <code>search_events</code> 却可能展开成打开日历、点搜索框、输入关键词、翻页。假如一次 API 调用能返回五条记录，换成截图后，模型可能只看见屏幕上方的两条。这是一个思想实验，说明<strong>任务决定要改变什么，harness 决定怎么观察、怎么行动、何时再做选择，记录器决定后来的人能还原多少。</strong></p>
+<p>所以再拿到一条陌生轨迹，我会从中间任选一个动作，把它前后的四样东西摆到一起。</p>
+<blockquote><p>做决定前，模型实际收到了什么？<br>它生成了什么，程序又执行了什么？<br>环境发生了什么变化？<br>其中哪些变化，在下一次做决定前回到了模型手里？</p></blockquote>
+<p>如果只留一行 <code>type("do not track")</code>，我没法解释它为什么搜不到结果。把前一帧放回来，答案就在搜索框里。</p>
+
+<h2 id="sources">原始数据、源码与版本</h2>
+<div class="refs">
+<p>本文选了四份 2026 年的公开记录，优先考虑能否沿着一条记录找到相应代码。模型权重不一定开放。页面回放读取已发布的日志和截图，没有重新调用模型。图中的中文说明、字段节选和结构图是本文整理的。除特别标明的版本外，公开源码用于解释可核对的行为，不保证与采集进程逐字节一致。</p>
+<p><b>CUA · 2026-06-22</b>　UI-MOPD，Qwen3-VL-8B-Thinking。<a href="https://huggingface.co/datasets/UI-MOPD/OSWorld-Eval-Results/blob/a518b8776c172c9456f85b3fa5ef451d326a7969/pyautogui/screenshot/Qwen3-VL-8B-Thinking/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/traj.jsonl">逐步记录</a>、<a href="https://huggingface.co/datasets/UI-MOPD/OSWorld-Eval-Results/blob/a518b8776c172c9456f85b3fa5ef451d326a7969/pyautogui/screenshot/Qwen3-VL-8B-Thinking/args.json">运行参数</a>、<a href="https://huggingface.co/datasets/UI-MOPD/OSWorld-Eval-Results/blob/a518b8776c172c9456f85b3fa5ef451d326a7969/pyautogui/screenshot/Qwen3-VL-8B-Thinking/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/runtime.log">运行日志</a>、<a href="https://github.com/EliSpectre/UI-MOPD/blob/46ebbd553d2a527f19af585d68cc0c8d0fb15fac/eval/README.md#L22-L36">项目说明</a>。使用当时 OSWorld 的<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/mm_agents/qwen3vl_agent.py#L100-L132">历史处理</a>与<a href="https://github.com/xlang-ai/OSWorld/blob/fe8c78e15a1149e82d54137e9ffef18aee710ed7/desktop_env/desktop_env.py#L411-L453">环境实现</a>解释。采集版还单独存了图 0，精确提交未注明。16 张原图来自 <a href="https://huggingface.co/datasets/UI-MOPD/OSWorld-Eval-Results">UI-MOPD/OSWorld-Eval-Results</a>，文件未修改，按 <a href="./frames/LICENSE.txt">Apache 2.0</a> 提供。</p>
+<p><b>Code · 2026-09-01</b>　按提交目录日期，SWE-bench Verified，Gemini 3.5 Flash，<a href="https://github.com/SWE-bench-submissions/verified_20260901_mini-v2.4.2_gemini-3-5-flash/blob/efe2377949a0ac93c299e4d4b739593226c09ff5/astropy__astropy-12907/astropy__astropy-12907.traj.json">astropy__astropy-12907</a>。记录的 mini-SWE-agent 版本为 2.4.2。<a href="https://github.com/SWE-agent/mini-swe-agent/blob/674e908f9e580919a2380b904feb7fa007754574/src/minisweagent/run/benchmarks/swebench.py#L129-L154">任务初始化</a>、<a href="https://github.com/SWE-agent/mini-swe-agent/blob/674e908f9e580919a2380b904feb7fa007754574/src/minisweagent/agents/default.py#L88-L178">主循环和保存格式</a>、<a href="https://github.com/SWE-agent/mini-swe-agent/blob/674e908f9e580919a2380b904feb7fa007754574/src/minisweagent/environments/docker.py#L101-L151">容器执行与提交</a>、<a href="https://github.com/SWE-agent/mini-swe-agent/blob/674e908f9e580919a2380b904feb7fa007754574/src/minisweagent/models/utils/actions_toolcall.py#L30-L75">解析动作</a>。图 3 按该次运行内置的模板和实际输出计数。</p>
+<p><b>Work · 2026-06-09</b>　WorkBench Revisited，Claude Fable 5，<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/calendar/claude-fable-5_all_2026-06-09_22-13-47.csv.gz">日历任务压缩 CSV</a>，取索引 44。读取 full_response 中的 trace，按最后一条记录历史里的 assistant 消息数加最后答复统计轮次，不计服务重试。<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/evals/agent.py#L539-L630">结构化调用循环</a>、<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/evals/inference.py#L87-L156">保存结果</a>、<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/evals/evaluation.py#L171-L200">沙盒终态比较</a>。</p>
+<p><b>RUA · 2026-10-16</b>　按北京时间，Jia、Lin、Zhang 等的 <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/viewer/robodojo/evaluated?row=7">Agent as Policy</a>，RoboDojo 仿真，GPT-6 Astra，Codex 0.160.1。<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/main/traces/s0_l000_deposit_coin.jsonl.gz">原始事件</a>、<a href="https://github.com/openai/codex/blob/d27764b82f7118f674371e6d6e76271d9d606edb/codex-rs/core/src/session/turn.rs#L515-L533">外层请求</a>、<a href="https://github.com/agent-as-policy-2026/agent-as-policy/blob/ec6cba9de4de24060ad9bb10e89e666da6fd8b06/robodojo/AGP/agp_runtime/agp_core/run_agent.py#L282-L309">启动程序</a>、<a href="https://github.com/agent-as-policy-2026/agent-as-policy/blob/ec6cba9de4de24060ad9bb10e89e666da6fd8b06/robodojo/AGP/agp_runtime/agp_core/server.py#L219-L243">工具服务</a>、<a href="https://github.com/agent-as-policy-2026/agent-as-policy/blob/ec6cba9de4de24060ad9bb10e89e666da6fd8b06/robodojo/AGP/agp_runtime/migration/worker.py#L587-L610">内层控制</a>。机器人适配器采用项目公开实现。首尾帧和数据来自 <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/blob/robodojo-seed0-v1/README.md#attribution">原数据集</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名，图像未改动。RoboDojo 场景资产由 Chen 等提供，许可为 <a href="./frames/LICENSE.txt">Apache 2.0</a>。</p>
 </div>
-      </div>
+</div>
       <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
     </article>
   </main>
   <footer class="site-end frame"><small>© 2026 Xander Xu</small><a href="#top">回到顶部 ↑</a></footer>
 <script>
-(() => {
-  const control = document.getElementById('cutoff');
-  const cells = document.querySelectorAll('#orig i');
-  function recount() {
-    const k = Number(control.value);
-    let count = 0;
-    for (const cell of cells) {
-      const hit = Number(cell.dataset.pos) <= k;
-      cell.classList.toggle('hit', hit);
-      if (hit) count++;
-    }
-    document.getElementById('kval').textContent = String(k);
-    document.getElementById('hits').textContent = count + '/' + cells.length;
+(()=> {
+'use strict';
+const byId = name => document.getElementById(name);
+const data={"gui":[{"args":{"action":"left_click","coordinate":[986,81]},"xy":[1895,87],"time":"20260622@001608854606","file":"step_1_20260622@001608854606.png","action":"pyautogui.click(1895, 87)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[843,749]},"xy":[1620,809],"time":"20260622@001615432257","file":"step_2_20260622@001615432257.png","action":"pyautogui.click(1620, 809)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[102,255]},"xy":[196,275],"time":"20260622@001622332990","file":"step_3_20260622@001622332990.png","action":"pyautogui.click(196, 275)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[509,128]},"xy":[978,138],"time":"20260622@001629981728","file":"step_4_20260622@001629981728.png","action":"pyautogui.click(978, 138)","reward":0,"done":false},{"args":{"action":"type","text":"Do Not Track"},"xy":null,"time":"20260622@001637442326","file":"step_5_20260622@001637442326.png","action":"pyautogui.typewrite('Do Not Track', interval=0.03)","reward":0,"done":false},{"args":{"action":"type","text":"do not track"},"xy":null,"time":"20260622@001646720786","file":"step_6_20260622@001646720786.png","action":"pyautogui.typewrite('do not track', interval=0.03)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[687,130]},"xy":[1320,140],"time":"20260622@001654955386","file":"step_7_20260622@001654955386.png","action":"pyautogui.click(1320, 140)","reward":0,"done":false},{"args":{"action":"type","text":"Do Not Track"},"xy":null,"time":"20260622@001702678355","file":"step_8_20260622@001702678355.png","action":"pyautogui.typewrite('Do Not Track', interval=0.03)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[524,309]},"xy":[1007,334],"time":"20260622@001711910328","file":"step_9_20260622@001711910328.png","action":"pyautogui.click(1007, 334)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[663,534]},"xy":[1274,577],"time":"20260622@001719455811","file":"step_10_20260622@001719455811.png","action":"pyautogui.click(1274, 577)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[47,134]},"xy":[90,144],"time":"20260622@001728736836","file":"step_11_20260622@001728736836.png","action":"pyautogui.click(90, 144)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[514,370]},"xy":[987,400],"time":"20260622@001737418048","file":"step_12_20260622@001737418048.png","action":"pyautogui.click(987, 400)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[674,811]},"xy":[1295,876],"time":"20260622@001745674161","file":"step_13_20260622@001745674161.png","action":"pyautogui.click(1295, 876)","reward":0,"done":false},{"args":{"action":"left_click","coordinate":[624,649]},"xy":[1199,701],"time":"20260622@001754138143","file":"step_14_20260622@001754138143.png","action":"pyautogui.click(1199, 701)","reward":0,"done":false},{"args":{"action":"terminate","status":"success"},"xy":null,"time":"20260622@001802192221","file":"step_15_20260622@001802192221.png","action":"DONE","reward":0,"done":true}],"captions":["Chrome 新标签页，右上角有菜单按钮。","菜单已经展开，可以点“设置”。","进入了 Chrome 设置。","打开了“隐私和安全”。","光标已在设置搜索框里。","框里已经有 Do Not Track，页面给出一个匹配。","变成 Do Not Trackdo not track。页面显示没有搜索结果。","输入框被清空了。","重新键入 Do Not Track，匹配结果恢复。","进入了隐私指南。","点了“下一步”，仍在指南里。","返回上一层。","找到开关，当前关闭。","开关变蓝，但仍有确认框。","确认框消失，开关保持开启。","本次操作结束。独立验收返回 1 分。"],"code":[{"n":32,"rc":0,"cmd":"find … | grep … | xargs grep …","title":"定位函数","tail":"模型据此在下一轮读到的路径是 ./astropy/modeling/separable.py。"},{"n":9878,"rc":0,"cmd":"cat ./astropy/modeling/separable.py","title":"读取源码","tail":""},{"n":1495,"rc":0,"cmd":"pytest …/test_separable.py","title":"跑原测试","tail":"结果为 11 项通过。"},{"n":162,"rc":0,"cmd":"python -c \"…\"  ·  打印依赖矩阵","title":"复现问题","tail":""},{"n":0,"rc":0,"cmd":"python -c \"…\"  ·  写入源文件","title":"修改实现","tail":""},{"n":162,"rc":0,"cmd":"python -c \"…\"  ·  再次打印矩阵","title":"重跑示例","tail":""},{"n":1495,"rc":0,"cmd":"pytest …/test_separable.py","title":"重跑测试","tail":"结果仍为 11 项通过。"},{"n":4799,"rc":0,"cmd":"cat …/test_separable.py","title":"查看测试","tail":""},{"n":126,"rc":0,"cmd":"python -c \"…\"  ·  比较组合顺序","title":"补查组合","tail":""},{"n":282,"rc":0,"cmd":"python -c \"…\"  ·  检查嵌套组合","title":"检查依赖","tail":""},{"n":131,"rc":0,"cmd":"python -c \"…\"  ·  打印矩阵","title":"对照写法","tail":""},{"n":166,"rc":0,"cmd":"python -c \"…\"  ·  检查深层组合","title":"深层嵌套","tail":""},{"n":77,"rc":0,"cmd":"find … | grep … | xargs grep …","title":"寻找实现","tail":""},{"n":1179,"rc":0,"cmd":"sed -n '800,830p' …/core.py","title":"读基类","tail":""},{"n":208,"rc":0,"cmd":"find … | grep … | xargs grep …","title":"查调用点","tail":""},{"n":504,"rc":0,"cmd":"git diff","title":"对照补丁","tail":""},{"n":271169,"rc":1,"cmd":"pytest astropy/modeling/","title":"跑整个模块","tail":"末尾仍能读到 36 项失败、1,426 项通过、395 项跳过、26 项错误。"},{"n":16571,"rc":1,"cmd":"git checkout … && pytest …/test_compound.py","title":"还原再测","tail":""},{"n":31,"rc":0,"cmd":"git checkout …  ⏎  python -c \"…\"","title":"重新修改","tail":""},{"n":504,"rc":0,"cmd":"git diff …/separable.py","title":"核对差异","tail":""},{"n":289,"rc":0,"cmd":"git status","title":"查看状态","tail":""},{"n":0,"rc":0,"cmd":"git diff -- …/separable.py > patch.txt","title":"导出补丁","tail":""},{"n":504,"rc":0,"cmd":"cat patch.txt","title":"读取补丁","tail":""},{"n":504,"rc":null,"cmd":"echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt","title":"正式提交","tail":""}],"work":[[["第 1 行 · 第一次搜索","search_events(\"stand-up\", 11/30 至 12/07)","结果为空。模型只知道这个时间范围内没搜到。"]],[["第 2 行 · 同一回复的第一个调用","search_events(\"daily\", 从 11/30 起)","找到编号 00000086 的站会，12 月 11 日 11:30。结果暂存。"],["第 3 行 · 同一回复的第二个调用","search_events(\"standup\", 从 11/30 起)","结果为空。两项结果现在一起加入对话，等待第三轮。"]],[["第 4 行 · 用结果修改对象","update_event(\"00000086\", \"event_name\", …)","把站会改名为 Data Security and Compliance Training。工具返回更新成功。"]],[["第 5 行 · 无工具调用","Final Answer","模型向用户确认已改名。这条记录没有调用工具，执行循环在此结束。"]]]};
+const set=(key,value)=>{byId(key).textContent=value};
+const toggle=(key,pressed)=>byId(key).setAttribute('aria-pressed',String(pressed));
+const bind=(key,fn)=>byId(key).addEventListener('click',fn);
+const many=(sel,fn)=>document.querySelectorAll(sel).forEach(fn);
+const pad=n=>String(n).padStart(2,'0');
+let step=6, after=false, closeup=true;
+function renderPhoto() {
+  const row=data.gui[step-1],index=after?step:step-1, file='./frames/'+pad(index)+'.png';
+  const img=byId('screen'), point=byId('pointer'), a=row.args;
+  if(img.getAttribute('src')!==file) img.src=file;
+  img.alt='Chrome · 第 '+index+' 帧 · '+data.captions[index];
+  img.style.transform=closeup?'scale(2.5)':'none';
+  toggle('after',after);toggle('before',!after);toggle('zoom',closeup);
+  set('zoom',closeup?'看全屏截图':'放大搜索框');
+  const visible=!after && row.xy && !closeup;
+  point.hidden=!visible;
+  if(visible){
+    point.style.left=(100*row.xy[0]/1920)+'%';
+    point.style.top=(100*row.xy[1]/1080)+'%';
   }
-  control.addEventListener('input', recount);
-  recount();
+  set('frameid','图 '+index+' · '+(after?'执行后':'执行前')+(visible?' · 红点是点击位置':''));
+  set('count',pad(step)+' / 15');
+  byId('pos').value=step;
+  byId('prev').disabled=step===1;byId('next').disabled=step===15;
+  set('proposal',a.action==='left_click'?'left_click · ['+a.coordinate.join(', ')+']':a.action==='type'?'type('+JSON.stringify(a.text)+')':'terminate · success');
+  set('actual',row.action);
+  set('observed',data.captions[index]+(!after?' 切到「动作后」看结果。':''));
+  set('cjson',JSON.stringify({step_num:step,action_timestamp:row.time,'response → arguments':a,action:row.action,reward:row.reward,done:row.done,screenshot_file:row.file},null,2));
+}
+function jump(n){
+  step=Math.min(15,Math.max(1,Number(n)));
+  closeup=step>=5 && step<=8;
+  renderPhoto();
+}
+bind('before',()=>{after=false;renderPhoto()});bind('after',()=>{after=true;renderPhoto()});
+bind('zoom',()=>{closeup=!closeup;renderPhoto()});
+bind('prev',()=>jump(step-1));bind('next',()=>jump(step+1));
+bind('jump1',()=>{after=false;jump(1)});
+byId('pos').addEventListener('input',e=>jump(e.target.value));
+renderPhoto();
+many('[data-answer]',el=>el.addEventListener('click',()=>{
+  many('[data-answer]',b=>b.setAttribute('aria-pressed',String(b===el)));
+  set('reply',el.dataset.answer==='0'?'对。模型做第一步选择时，桌面上还没有菜单。':'这张图是执行完才出现的。用它预测第一次点击，就提前让模型看见了点击的结果。');
+}));
+let round=17, logs=false;
+function renderCode(){
+  const row=data.code[round-1],ex=round===24,raw=row.n,shown=logs?raw:Math.min(raw,10000);
+  const fmt=n=>n.toLocaleString('en-US');
+  many('[data-n]',b=>b.setAttribute('aria-pressed',String(+b.dataset.n===round)));
+  toggle('logview',logs);toggle('inputview',!logs);
+  set('cnum','第 '+round+' 轮 · '+row.title);
+  set('command',row.cmd);
+  const left=byId('charbar').firstElementChild,right=byId('charbar').lastElementChild;
+  byId('charbar').hidden=ex||!raw;
+  left.style.width=right.style.width=raw?(50*shown/raw)+'%':'0%';
+  set('nchars',ex?(logs?fmt(raw):'已退出'):fmt(shown));
+  set('nunit',ex?(logs?'个补丁字符':'没有下一轮请求'):'/ '+fmt(raw)+' 个原始输出字符');
+  let why='',path='messages['+(2*round+1)+']';
+  if (ex){
+    why=logs?'首行触发提交协议，剩余内容以补丁形式存入退出记录。':'动作被识别为提交，主循环结束。外部评测另行读取补丁。';
+    path=logs?'messages[49].role = exit · info.submission':'exit_status = Submitted';
+  } else {
+    path+=logs?'.extra.raw_output':'.content';
+    if(!raw)why='没有终端文本。仍有退出码 '+row.rc+'，空输出不等于没执行。';
+    else if(logs)why='该命令的完整文本保存在 extra 中，退出码 '+row.rc+'。准备下次请求时，extra 整块移除。';
+    else if(raw>10000)why='头尾各 5,000 个字符，中间省略 '+fmt(raw-10000)+' 个。额外加上截断提示、标签和退出码 '+row.rc+'。';
+    else why='文本全部进入工具消息，再包上输出标签和退出码 '+row.rc+'。';
+    if(!logs&&row.tail)why+=' '+row.tail;
+  }
+  set('cwhy',why);set('path',path);
+}
+many('[data-n]',b=>b.addEventListener('click',()=>{round=+b.dataset.n;renderCode()}));
+bind('logview',()=>{logs=true;renderCode()});bind('inputview',()=>{logs=false;renderCode()});renderCode();
+many('[data-w]',b=>b.addEventListener('click',()=>{
+  many('[data-w]',el=>el.setAttribute('aria-pressed',String(el===b)));
+  byId('workrows').replaceChildren(...data.work[+b.dataset.w].map(parts=>{
+    const el=document.createElement('div');el.className='workline';
+    parts.forEach((value,i)=>{const item=document.createElement(['b','code','span'][i]);item.textContent=value;el.append(item)});
+    return el;
+  }));
+}));
+function logState(selected){
+  toggle('sent',!selected);toggle('saved',selected);
+  byId('systemrow').hidden=selected;byId('answerrow').hidden=!selected;
+  set('leaknote',selected?'第 2、3 条记录的 llm_input 完全相同。本轮两项调用都已写入，两条结果都还没加入。系统提示和工具定义不在该字段里。':'请求里只有上一轮及更早的历史。程序另外拼入系统提示，单独传入工具定义。');
+}
+bind('sent',()=>logState(false));bind('saved',()=>logState(true));
+const stages=[
+ ['第 0 步 · 外层给出计划','输入观察为 o10，左爪张开，估计间距 88.7 毫米。还剩 176 个动作。模型一次给出两段指令。'],
+ ['第 6 步 · 执行器做检查','执行器检查夹距等条件，允许继续。此时没有再次询问模型。回执保留了闭合摘要，没有单列这一刻的夹距。'],
+ ['第 27 步 · 结果交还外层','返回 o12。左爪估计间距 0.8 毫米，还剩 149 个动作。两段的执行摘要和末次观察一起交回，模型可以再做选择。']
+];
+many('[data-r]',b=>b.addEventListener('click',()=>{
+  const s=+b.dataset.r;
+  many('[data-r]',el=>el.setAttribute('aria-pressed',String(el===b)));
+  many('#ticks i',(tick,i)=>tick.classList.toggle('on',i<[0,6,27][s]));
+  byId('state').firstElementChild.textContent=stages[s][0];byId('state').lastElementChild.textContent=stages[s][1];
+}));
 })();
 </script>
 </body>
