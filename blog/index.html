@@ -18,6 +18,16 @@
   <link rel="stylesheet" href="./blog.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23b33720'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='7' transform='rotate(-37 20 20)' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/rss+xml" title="Xander Xu · 博客" href="/blog/feed.xml">
+<style>
+.essay h1 .sub,.feature h1 .sub {white-space:normal;display:block;font:600 .48em/1.65 var(--sans);letter-spacing:.008em;margin-top:.65em;color:#434940;text-wrap:pretty}
+h1 .sub b {font-weight:inherit;white-space:nowrap}
+.essay h1 .lead,.feature h1 .lead{font-size:1.05em;white-space:normal}
+.home .feature .deck{text-wrap:pretty}
+@media(max-width:54rem){.home .feature h1{max-width:none}.feature .frontispiece{width:15%;top:1.75rem}.feature h1 .sub{font-size:clamp(.94rem,3.6vw,1.12rem)}}
+@media(max-width:38rem){.feature .frontispiece{top:1.65rem;width:min(15%,4.6rem)}.feature .byline{font-size:.75rem}.feature .byline span,.feature .byline{gap:.45rem}.feature .byline span:after{width:.9rem}.feature h1 .lead{font-size:.97em}}
+@media(max-width:22rem){.feature .frontispiece{display:none}}
+@media(max-width:32rem){.essay h1 .sub{font-size:1rem}.essay h1 .lead{font-size:.93em}}
+</style>
 </head>
 <body id="top" class="home">
   <a href="#main" class="skip">跳至正文</a>
@@ -29,10 +39,10 @@
   <main id="main">
     <article class="feature frame">
       <div class="feature-copy">
-        <p class="byline"><span>徐翔 · Xander Xu</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
-        <h1><a href="./posts/who-files-the-issue/"><span>当 Code Agent </span><span>接管软件工程，</span><span>谁来提 Issue？</span></a></h1>
-        <p class="deck">我做 Code Agent 评测越久，越想知道一件事。当人不再持续给它派活，它还能独立把一件事照看多久？</p>
-        <a class="read" href="./posts/who-files-the-issue/" aria-label="阅读全文，当 Code Agent 接管软件工程，谁来提 Issue？">阅读全文<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg></a>
+        <p class="byline"><span>徐翔 · Xander Xu</span><time datetime="2026-12-31">2026 年 12 月 31 日</time></p>
+        <h1><a href="./posts/agent-trajectories/"><span class="lead">轨迹里到底有什么？</span><span class="sub">——RUA CUA <b>Code Agent</b> <b>Work Agent</b>的轨迹对比分析</span></a></h1>
+        <p class="deck">两次取消同一场会议，工具都返回成功，只有一次删对了。沿着四类 Agent 的公开轨迹，看看模型当时知道什么，动作改变了什么，最后又是谁判定任务完成。</p>
+        <a class="read" href="./posts/agent-trajectories/" aria-label="阅读全文，轨迹里到底有什么？——RUA CUA Code Agent Work Agent的轨迹对比分析">阅读全文<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg></a>
       </div>
       <svg class="frontispiece" viewBox="0 0 460 430" fill="none" aria-hidden="true">
     <g stroke="#bcb9ac" stroke-width=".7">
@@ -85,6 +95,16 @@
       <circle cx="41" cy="215" r="4" fill="currentColor"/>
     </g>
   </svg>
+    </article>
+    <article class="other frame">
+      <a href="./posts/who-files-the-issue/">
+        <p class="byline"><span>软件工程随笔</span><time datetime="2026-12-25">2026 年 12 月 25 日</time></p>
+        <div>
+          <h2>当 Code Agent 接管软件工程，谁来提 Issue？</h2>
+          <p class="summary">我做 Code Agent 评测越久，越想知道一件事。当人不再持续给它派活，它还能独立把一件事照看多久？</p>
+        </div>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 12H21M14 5L21 12L14 19"/></svg>
+      </a>
     </article>
     <article class="other frame">
       <a href="./posts/rsi-frontier-labs/">

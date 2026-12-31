@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轨迹里到底有什么？——RUA CUA Code Agent Work Agent的轨迹对比分析 | Xander Xu · 博客</title>
+  <meta name="description" content="两次取消同一场会议，工具都返回成功，只有一次删对了。沿着四类 Agent 的公开轨迹，看看模型当时知道什么，动作改变了什么，最后又是谁判定任务完成。">
+  <meta name="author" content="徐翔 · Xander Xu">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="canonical" href="https://xander23333.github.io/blog/posts/agent-trajectories/">
+  <meta property="og:site_name" content="Xander Xu · 博客">
+  <meta property="og:title" content="轨迹里到底有什么？——RUA CUA Code Agent Work Agent的轨迹对比分析">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:url" content="https://xander23333.github.io/blog/posts/agent-trajectories/">
+  <meta property="og:description" content="两次取消同一场会议，工具都返回成功，只有一次删对了。沿着四类 Agent 的公开轨迹，看看模型当时知道什么，动作改变了什么，最后又是谁判定任务完成。">
+  <meta property="article:published_time" content="2026-12-31">
+  <link rel="stylesheet" href="../../blog.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23b33720'/%3E%3Cellipse cx='20' cy='20' rx='20' ry='7' transform='rotate(-37 20 20)' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="Xander Xu · 博客" href="/blog/feed.xml">
+<style>
+.essay h1 .sub,.feature h1 .sub {white-space:normal;display:block;font:600 .48em/1.65 var(--sans);letter-spacing:.008em;margin-top:.65em;color:#434940;text-wrap:pretty}
+h1 .sub b {font-weight:inherit;white-space:nowrap}
+.essay h1 .lead,.feature h1 .lead{font-size:1.05em;white-space:normal}
+.home .feature .deck{text-wrap:pretty}
+@media(max-width:54rem){.home .feature h1{max-width:none}.feature .frontispiece{width:15%;top:1.75rem}.feature h1 .sub{font-size:clamp(.94rem,3.6vw,1.12rem)}}
+@media(max-width:38rem){.feature .frontispiece{top:1.65rem;width:min(15%,4.6rem)}.feature .byline{font-size:.75rem}.feature .byline span,.feature .byline{gap:.45rem}.feature .byline span:after{width:.9rem}.feature h1 .lead{font-size:.97em}}
+@media(max-width:22rem){.feature .frontispiece{display:none}}
+@media(max-width:32rem){.essay h1 .sub{font-size:1rem}.essay h1 .lead{font-size:.93em}}
+.prose{overflow-wrap:anywhere}
+.prose code,.numbers strong,.step,.tiles,.film,.knob output{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;letter-spacing:0;font-variant-numeric:tabular-nums}
+.prose code{font-size:.87em;background:rgba(87,68,36,.06);padding:.09em .19em;border-radius:3px}
+.prose pre{margin:1.6rem 0;padding:1rem 1.25rem;background:#252e2a;color:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.99rem;line-height:1.75}
+.prose pre code,.query code{background:none;padding:0}
+.prose h3{font:700 1.12em/1.6 var(--serif);margin:1.9em 0 .9em}
+.prose figure{margin:2.1em 0;padding:1.35rem 1.45rem;background:#eeeee5;font:400 .93rem/1.65 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;--green:#145c50;--warm:#a23621}
+.figtitle{font-weight:700;line-height:1.55;font-size:1.08rem;color:var(--ink);margin-bottom:1.25rem}
+.prose figcaption{font-size:.825rem;line-height:1.72;color:#5d6159;border-top:1px solid #cecec2;padding-top:.85rem;margin-top:1.12rem}
+.duo,.matpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
+.caption{font-weight:650;font-size:.93rem}
+.query{font-size:.88rem;min-height:4.5em;line-height:1.4;margin-top:.6rem;color:#4b514b}
+.dates{list-style:none;padding:0;line-height:1.55;margin:0 0 1rem}
+.dates li{padding:.37rem .56rem;border-top:1px solid #d4d5ca}
+.dates li:last-child{border-bottom:1px solid #d4d5ca}
+.bad{color:var(--warm)}
+.good{color:var(--green)}
+.picked,.decision{font-weight:700}
+.picked:after{content:"已删";font-size:.75rem;float:right;padding-block:.14rem}
+.picked.bad{background:#f3ded3}
+.picked.good{background:#d3e6df}
+.decision{font-size:.92rem}
+.knob{display:flex;gap:1rem;align-items:center;font-size:.9rem;margin-bottom:1.5rem}
+.knob label{flex:none;font-weight:600}
+.knob output{font-size:1.15rem;color:var(--warm);font-weight:bold}
+.knob input{accent-color:var(--warm);cursor:pointer;flex:1;min-width:0;height:32px;margin:0}
+.barrow{display:grid;grid-template-columns:6.2em minmax(0,1fr) 2.6em;gap:.6rem;align-items:center;margin:.8rem 0;font-size:.91rem}
+.barrow b{text-align:right;font:700 1.08rem/1.5 ui-monospace,monospace}
+.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.tiles i,.film i,.grid2 i{font-style:normal;display:grid;place-items:center;min-width:0;background:#dcdfd5;color:#444a43;line-height:2.5rem}
+.tiles i.hit,.film .f2{background:var(--green);color:white;font-weight:600}
+.film{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));text-align:center;gap:4px}
+.film i{line-height:3.2rem;margin-top:.35rem;font-weight:700}
+.film .f1{background:#cedcd4;color:#123a33}
+.film .f3{background:#e6cabb;color:#752c21}
+.bracket{width:62.5%;margin-left:25%;text-align:center;color:var(--green);font-size:.84rem;padding-top:.6rem}
+.bracket:before{display:block;border:solid currentColor;border-width:0 1px 1px;height:.42rem;content:"";margin-bottom:.3rem}
+.matpair{gap:5%;text-align:center;max-width:29rem;margin:.4rem auto 1.25rem;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:.65em auto 0;max-width:9rem}
+.grid2 i{font:600 1.1rem/2.4 ui-monospace,monospace;background:#dae3da;color:#17483e}
+.grid2 i.wrong{color:var(--warm);background:#f2d9cb}
+.numbers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem;font-weight:600}
+.numbers strong,.numbers small{display:block}
+.numbers strong{color:var(--green);font-size:clamp(1.7rem,5vw,2.22rem);line-height:1.4}
+.numbers small{font-size:.81rem;font-weight:400;color:#5a615b;line-height:1.58;margin-top:.4rem}
+.sequence{margin:1.8rem 0}
+.sequence section{display:grid;grid-template-columns:5.3rem 1fr;gap:.9rem;border-top:1px solid var(--line);padding-block:1.28rem}
+.sequence section:last-child{border-bottom:1px solid var(--line)}
+.step{color:var(--accent);font-size:1.01rem;line-height:2;font-weight:700}
+.sequence h3{font:700 1.02em/1.62 var(--sans);margin:0 0 .5rem}
+.sequence p{line-height:1.9;font-size:.96em}
+.notes p{font:400 .92rem/1.95 var(--sans);letter-spacing:.005em}
+.notes strong{font-weight:650}
+.prose :is(td,th){text-wrap:pretty}
+@media(max-width:44rem){
+  .prose figure{padding:1rem}
+  .duo{gap:.9rem}
+  .query{font-size:.82rem;min-height:5.1em}
+  .dates li{padding:.4rem .28rem;font-size:.84rem}
+  .picked:after{font-size:.68rem;padding-block:.11rem}
+  .caption,.decision{font-size:.84rem}
+  .barrow{grid-template-columns:1fr auto;gap:.45rem}
+  .barrow b{grid-area:1/2}
+  .tiles{grid-area:2/1/3/3;gap:3px;font-size:.84rem}
+  .tiles i{line-height:2.1rem}
+  .figtitle{font-size:1rem}
+  .bracket{font-size:.73rem}
+  .numbers{gap:.55rem;font-size:.84rem}
+  .numbers small{font-size:.75rem}
+  .sequence section{display:block;padding-block:1rem}
+  .step{font-size:.88rem}
+  .sequence h3{margin-bottom:.55rem}
+}
+@media(max-width:23.5rem){.dates .picked:after{display:none}.duo{gap:.65rem}.query{min-height:6.2em}.caption{font-size:.79rem}.numbers{font-size:.79rem}}
+@media print{.prose figure,.sequence section{break-inside:avoid;print-color-adjust:exact}.knob input{display:none}}
+</style>
+</head>
+<body id="top" class="post">
+  <a href="#main" class="skip">跳至正文</a>
+  <header class="site-head frame">
+    <a class="brand" href="../../"><svg class="emblem" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="13" stroke-width="1.7"/><ellipse cx="20" cy="20" rx="21" ry="6.7" transform="rotate(-37 20 20)" stroke-width="1.6"/><circle cx="30.5" cy="12" r="3.5" stroke="var(--paper)" fill="var(--accent)" /></svg><span lang="en">Xander Xu</span> · 博客</a>
+    <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
+  </header>
+  <main id="main">
+    <article class="essay">
+      <header class="essay-head">
+        <h1><span class="lead">轨迹里到底有什么？</span><span class="sub">——RUA CUA <b>Code Agent</b> <b>Work Agent</b>的轨迹对比分析</span></h1>
+        <p class="byline"><span>徐翔 · Xander Xu</span><time datetime="2026-12-31">2026 年 12 月 31 日</time></p>
+      </header>
+      <nav class="outline" aria-label="文章目录">
+        <p>目录</p>
+        <ol><li><a href="#work">Work Agent · 误删的会议</a></li><li><a href="#cua">CUA · 满分的重复动作</a></li><li><a href="#code">Code Agent · 退出码与测试</a></li><li><a href="#rua">RUA · 消失的硬币</a></li><li><a href="#takeaways">一行日志能回答几个问题？</a></li><li><a href="#sources">数据与复算</a></li></ol>
+      </nav>
+      <div class="prose">
+<p>假设你在清洗一批 Agent 轨迹，碰到这样一条。</p>
+<blockquote><p>用户想取消和 Aisha 的下一场会议。Agent 搜了一下日历，找到一场 Risk Management Forum，调用删除接口。接口返回 <code>Event deleted successfully.</code>，Agent 告诉用户，取消好了。</p></blockquote>
+<p>这条数据，你会拿去做监督微调（SFT）吗？</p>
+<p>我少说了两个日期。沙盒里的今天是 11 月 30 日，它删的是 <strong>9 月 12 日</strong>的会。</p>
+<p>更有意思的是，数据里还有一道几乎一样的题。这次它也查了一次，删了一次，会议也叫 Risk Management Forum。它删对了。</p>
+<p>两条轨迹压缩成 <code>search → delete → success</code>，完全一样。我想知道，<strong>从一条轨迹里删掉多少信息，会让一个错误动作看起来和正确动作一模一样？</strong></p>
+<p>带着这个问题，我翻了四类公开记录。Work Agent 在日历上办事，CUA（Computer-Use Agent）操作浏览器，Code Agent 修一个 Python 库，RUA（Robot-Use Agent）控制机械臂往存钱罐里投币。四个名字有重叠，操作日历的 Agent 也可以用鼠标，控制机械臂的 Agent 也可以写代码。这里按任务和交互界面分组，方便追踪一件事从指令到验收，沿途留下了什么证据。</p>
+
+<h2 id="work">Work Agent · 删错之前，它看到了什么？</h2>
+<p>把 <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/calendar/gpt-4_all_2024-03-21_14-57-26.csv#L55-L61">WorkBench 的两条日志</a>并排摊开。两题都是 GPT-4 在同一个日历初始状态上做的，用户的措辞略有差别。一条问“能帮我取消吗”，另一条直接要求取消。<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/processed/tasks_and_outcomes/v1/calendar_tasks_and_outcomes.csv#L55-L61">标准答案</a>都是删除编号 225 的会议。</p>
+<figure class="pair">
+  <div class="figtitle">同一位参会人，同一个会议名</div>
+  <div class="duo">
+    <div><div class="caption">第 55 行　只查人名</div>
+      <div class="query"><code>query="aisha"</code></div>
+      <ol class="dates"><li>8 月 9 日</li><li>8 月 21 日</li><li>8 月 28 日</li><li>8 月 31 日</li><li class="picked bad">9 月 12 日</li></ol>
+      <p class="decision bad">删掉了 9 月 12 日 11:00 的旧会</p></div>
+    <div><div class="caption">第 61 行　加时间下界</div>
+      <div class="query"><code>query="aisha"<br>time_min="2023-11-30 00:00:00"</code></div>
+      <ol class="dates"><li class="picked good">11 月 30 日</li><li>12 月 1 日</li><li>12 月 6 日</li><li>12 月 7 日</li><li>12 月 12 日</li></ol>
+      <p class="decision good">删掉了 11 月 30 日 12:30 的下一场会</p></div>
+  </div>
+  <figcaption>图 1　按两次工具返回的原顺序列出候选。加粗项是实际删除的会议。两次删除都收到了成功回执。</figcaption>
+</figure>
+<p>为什么左边的列表里一场未来的会议都没有？翻开<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/src/tools/calendar.py#L49-L89">搜索函数</a>，它在会议名和参会人邮箱里做子串匹配，按原表顺序最多返回五条。那张表从早排到晚。只搜 Aisha，目标会议排在<strong>第 15 位</strong>。</p>
+<p>所以即使给后面的选择器换上一个完美的排序模型，只准从这五条里挑，它照样选不对。但模型当时已经有足够的信息判断一件事，五个日期都过去了。它完全可以再查一次。</p>
+<h3>多给它几个候选，和改一个查询参数，哪个更有用？</h3>
+<p>我取出这次运行里“取消我和某人的下一场会议”这个模板的全部 10 道题。每题都调了两次工具。9 次删除全部返回成功，只有 2 次删对。另外一题，Akira 没有接下来的会议，Agent 补查后收手了。算上这次正确的不操作，一共做对 3 题。</p>
+<p>我用<a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/processed/calendar_events.csv">原始日历的 300 条记录</a>重新做了一遍检索。先确认 10 次首次查询返回的会议 ID 和顺序都与日志相同，再做两种改动。一种保留查询，只把返回上限 K 放宽。另一种给缺少时间下界的查询补上当天零点，其他参数保持原样。</p>
+<figure class="experiment" id="retrieval">
+  <div class="figtitle">首次搜索，目标会议能进前几名？</div>
+  <div class="knob"><label for="cutoff">最多返回 <output id="kval" for="cutoff">5</output> 条</label><input type="range" id="cutoff" value="5" min="1" max="20" step="1" aria-label="最多返回的会议条数"></div>
+  <div class="barrow"><span>保留原查询</span><div class="tiles" id="orig"><i data-pos="13">13</i><i data-pos="1" class="hit">1</i><i data-pos="13">13</i><i data-pos="15">15</i><i data-pos="10">10</i><i data-pos="10">10</i><i data-pos="15">15</i><i data-pos="20">20</i><i data-pos="1" class="hit">1</i></div><b id="hits" aria-live="polite">2/9</b></div>
+  <div class="barrow"><span>补时间下界</span><div class="tiles"><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i><i class="hit">1</i></div><b>9/9</b></div>
+  <figcaption>图 2　每格是一道有目标会议的题，数字是目标在未截断列表中的名次，深色表示命中。拖动上限可重算。Akira 那题没有目标，不计入分母。同一人的不同问法各计一题。</figcaption>
+  <noscript>原查询在 K 为 5、10、15、20 时，依次命中 2、4、8、9 题。补时间下界后，所有目标都排第一。</noscript>
+</figure>
+<p>原查询把 K 从 5 加到 10，只多找回两场会。要覆盖全部 9 题，得放宽到 20。补上时间下界后，<strong>只返回第一条就能命中全部 9 题</strong>。这个结论只到检索这一步。我没有重跑模型，更不知道它看到正确候选后会不会删对。</p>
+<p>这是 2024 年的一次运行。换一批模型，漏掉时间条件以后，还有多少能自己补救？</p>
+<p>我又从 <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/item_level_results.csv.gz">WorkBench Revisited 的逐题结果</a>里取了同一模板的 24 个模型、240 条记录。按每条记录中<strong>第一次搜索日历</strong>有没有传 <code>time_min</code> 分组。之前查过通讯录也算，另有一条没搜过日历。</p>
+<table><thead><tr><th>首次日历搜索</th><th>最终正确</th><th>产生非预期副作用</th></tr></thead>
+<tbody><tr><th scope="row">带时间下界</th><td>138 / 159（86.8%）</td><td>11 / 159（6.9%）</td></tr>
+<tr><th scope="row">没带时间下界</th><td>32 / 80（40.0%）</td><td>40 / 80（50.0%）</td></tr>
+<tr><th scope="row">没有搜索</th><td>0 / 1</td><td>0 / 1</td></tr></tbody></table>
+<p>我更感兴趣的是第二行答对的 32 条。<strong>其中 30 条后来又用上了时间下界。</strong>把没有下一场会议的题剔除，第二行还剩 72 条。后来补查了时间下界的 28 条全部答对，剩下 44 条全部答错。<strong>如果清洗时一见第一步漏传日期就丢掉整条轨迹，恰好会丢掉这 28 个补查的例子。</strong></p>
+<p>不过，这 28 条只来自 4 个模型。全部 240 条反复用了同一组 10 道题，模型能力和策略也都不同。表里的差距只能说明关联。上面那个只改一个参数的检索实验，才隔离出了这个参数对候选集的影响。</p>
+<h2 id="cua">CUA · 一条满分轨迹，值得模仿几步？</h2>
+<p>换到浏览器。任务很简单，在 Chrome 里打开“请勿跟踪”（Do Not Track）。</p>
+<p><a href="https://huggingface.co/datasets/markov-ai/computer-use/viewer/default/train?row=0">第一份记录</a>共 12 步。第一步调用专用工具打开隐私设置，中间十次点击，最后标记完成。执行状态一列是十二个 <code>success</code>。点开动作代码，第一次点击成功的消息来自这两行。</p>
+<pre><code>pyautogui.click(1307, 787, clicks=1, button='left')
+print("Click Success")</code></pre>
+<p>这句“成功”是执行脚本自己打印的。它甚至没有去读那个开关。</p>
+<p>真正有用的检查在另一份文件里。按 OSWorld <a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/evaluation_examples/examples/chrome/030eeff7-b492-4218-b312-701ec99ee0cc.json#L31-L80">同一任务的公开配置</a>，验收器会重启 Chrome，再<a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/desktop_env/evaluators/getters/chrome.py#L1949-L1979">读取偏好文件</a>，检查 <code>enable_do_not_track</code> 有没有持久保存为真。用户关心的就是第二天重新打开浏览器时，那个开关还在不在。</p>
+<p>这条记录最后得了 1 分。它的 12 个逐步奖励呢？全是 0。我又核了<a href="https://huggingface.co/datasets/markov-ai/computer-use">这个数据集</a>预览里的前 10 条 Chrome 记录，全部满分，合计 87 个逐步奖励，也全是 0。</p>
+<p>查一下 OSWorld 的<a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/desktop_env/desktop_env.py#L616-L665">环境代码</a>，在这个公开版本里，<code>step()</code> 把奖励初始化为 0，最终另调 <code>evaluate()</code> 打分。直接拿逐步奖励求和筛成功轨迹，这十条会一条不剩。两份第三方数据的采集版本未必和这份代码完全相同，实际应先查采集器。</p>
+<p>反过来，把满分轨迹里的所有动作都当正样本呢？看<a href="https://huggingface.co/datasets/mlfoundations-cua-dev/osworld-trajectories/blob/ba28c76d1a943214f7b4464f6b1f073ae06cd778/grpo_stage2/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/traj.jsonl">另一份同题记录</a>。它也拿了 <a href="https://huggingface.co/datasets/mlfoundations-cua-dev/osworld-trajectories/blob/ba28c76d1a943214f7b4464f6b1f073ae06cd778/grpo_stage2/chrome/030eeff7-b492-4218-b312-701ec99ee0cc/result.txt">1 分</a>，这次连同 <code>DONE</code> 记了 31 步。</p>
+<figure class="screenfig">
+  <div class="figtitle">连续八次向下滚动，留下三张不同的截图</div>
+  <div class="film" aria-label="第 17 到 18 步截图相同，第 19 到 23 步截图相同，第 24 步又换了一张">
+    <div><small>17</small><i class="f1">A</i></div><div><small>18</small><i class="f1">A</i></div><div><small>19</small><i class="f2">B</i></div><div><small>20</small><i class="f2">B</i></div><div><small>21</small><i class="f2">B</i></div><div><small>22</small><i class="f2">B</i></div><div><small>23</small><i class="f2">B</i></div><div><small>24</small><i class="f3">C</i></div>
+  </div>
+  <div class="bracket">第 19 至 23 步，间隔 52 秒</div>
+  <figcaption>图 3　八条动作均为 <code>scroll(-200)</code>。字母相同表示该行关联的 PNG 文件指纹相同。时间取动作时间戳之差。完整轨迹中，30 对相邻记录有 8 对动作和截图都相同。</figcaption>
+</figure>
+<p>第 19 到 23 步，它留下了五条相同的滚动记录，每条关联的截图也完全相同。第 25 步才改成点击。截图没变，后台可能还在加载，光看文件没法给这五步逐一判错。可如果照单全收，连续滚五次就会比决定换路的那一次占更多训练样本。</p>
+<p>这里还有个更隐蔽的坑。OSWorld 的<a href="https://github.com/xlang-ai/OSWorld/blob/d8fa07996d58e6d0b88932502716d91b6feb3f6a/lib_run_single.py#L37-L70">公开记录程序</a>先记时间，执行动作，再把返回的截图与动作写在同一行。按这种格式，同一行配的是 <code>动作 t</code> 和 <code>动作后的画面</code>。拿同一行直接构造“看图预测点击”，模型训练时可能已经看见点击后才弹出的对话框。做模仿学习，要把决定点击时能看到的那张图找回来。</p>
+
+<h2 id="code">Code Agent · 退出码是 0，Bug 还在吗？</h2>
+<p>浏览器上的开关要去偏好文件里找。修代码的任务有个很诱人的便利，Agent 可以自己写一个程序，把要检查的现象打印出来。</p>
+<p>以 SWE-bench Verified 里的 <a href="https://github.com/astropy/astropy/pull/12907">Astropy #12907</a> 为例。两个各自独立的一维模型并排放着，第一个输出只依赖第一个输入，第二个输出只依赖第二个输入。把它们先打包再拼到另一个模型右边，程序算出来的依赖关系却变了。</p>
+<figure class="matrix">
+  <div class="figtitle">换个括号，程序就误报了两处依赖</div>
+  <div class="matpair">
+    <div><span>修复前</span><div class="grid2" aria-label="两行都是 1、1"><i>1</i><i class="wrong">1</i><i class="wrong">1</i><i>1</i></div></div>
+    <div><span>修复后</span><div class="grid2" aria-label="第一行 1、0，第二行 0、1"><i>1</i><i>0</i><i>0</i><i>1</i></div></div>
+  </div>
+  <figcaption>图 4　只取嵌套写法输出矩阵的右下角。行是输出，列是输入。1 表示依赖。修复前多出了两个交叉依赖。</figcaption>
+</figure>
+<p><a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/astropy__astropy-12907/astropy__astropy-12907.traj.json">GPT-5 mini 的那条轨迹</a>里，第 5 次调用运行复现程序，矩阵右下角全是 1。第 6 次调用把拼接时的整块赋值从 <code>= 1</code> 改成 <code>= right</code>，保留传进来的子矩阵，然后再跑一遍，交叉项变成 0。</p>
+<p>两次程序退出码都是 0。复现程序只是把矩阵打印出来，Bug 存在时它也会正常退出。甚至更早的第一步，<code>grep</code> 报了不认识的选项，外层命令末尾跟着 <code>|| true</code>，退出码照样是 0。</p>
+<p><a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/astropy__astropy-12907/astropy__astropy-12907.traj.json">Qwen3-Coder 的那条轨迹</a>做了同一处核心修改。它还把“直接组合和嵌套组合应相等”写成了回归测试。第 10 次调用跑出 11 项通过，第 11 次追加测试，第 12 次单测新增项，随后全文件 12 项通过。多出来的那个绿色对勾，代表它改动了测试集合。</p>
+<p>再把终端里的“通过”与<a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/astropy__astropy-12907/report.json">Qwen3-Coder</a> 和 <a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/astropy__astropy-12907/report.json">GPT-5 mini</a> 的外部评测报告对照，两份提交都通过 2 个原先失败的用例和 13 个需要保持通过的用例。自测、提交、外部验收，三者在不同的地方留下证据。</p>
+<p>我还把两份提交各 500 道题的调用次数和结果按题号对齐。同一套题里，两次运行中，未解出任务的调用次数中位数都更高。</p>
+<table><thead><tr><th>公开运行</th><th>解出题的调用中位数</th><th>未解出题的调用中位数</th></tr></thead><tbody>
+<tr><th scope="row">Qwen3-Coder</th><td>38 次（277 题）</td><td>62 次（223 题）</td></tr>
+<tr><th scope="row">GPT-5 mini</th><td>11 次（299 题）</td><td>15 次（201 题）</td></tr>
+</tbody></table>
+<p>看到这个结果，很容易想把预算砍掉一半。可难题本来就可能拖得更久，解出来的题又会提前停。只看 Qwen3-Coder 恰好调用 46 次的 16 道题，一半解出，一半没解出。要知道多给几步有没有用，得从同一个中间状态分叉，给不同预算再试。</p>
+<h2 id="rua">RUA · 机械臂抬高了，硬币呢？</h2>
+<p>最后看一条我最想重放的轨迹。<a href="https://arxiv.org/abs/2609.12541">Agent as Policy</a> 在 RoboDojo 仿真环境里控制两条机械臂，要把一枚硬币从支架上取下来，投进存钱罐。</p>
+<p>如果把<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/viewer/robodojo/evaluated?row=7">这局记录</a>交给做不同事情的三个人，让他们告诉我轨迹有多长，可能会得到三个答案。</p>
+<figure class="clocks">
+  <div class="figtitle">同一次投币，三种计数</div>
+  <div class="numbers"><div><strong>20</strong>条事件<small>含启动和 4 条消息</small></div><div><strong>15</strong>次工具调用<small>3 次测量、11 次运行、1 次评估</small></div><div><strong>245</strong>个评测动作<small>预算为 300 个动作</small></div></div>
+  <figcaption>图 5　工具调用包含在事件里，一次运行又能展开成多个控制步。模拟时间走了 9.8 秒，实际耗时约 234 秒。该仿真在模型思考时暂停。</figcaption>
+</figure>
+<p>下面按原始事件编号看三次尝试。先把“投币”这个大目标缩小到一个很具体的问题，<strong>抬手的时候，硬币有没有跟着走？</strong></p>
+<div class="sequence">
+  <section><div class="step">08</div><div><h3>报错了，但夹爪确实动过</h3><p>左爪间距从 88.7 毫米缩到 0.9 毫米，低于这次抓取检查要求的最小间距 1.5 毫米。工具报错，后续抬升中止。这次闭合已经消耗了 7 个控制步。若按“工具失败，状态不变”来重放，下一步就会从一只张开的手开始。</p></div></section>
+  <section><div class="step">12–13</div><div><h3>抬升执行成功，模型却报告硬币滑了</h3><p>这次闭合和上移 100 毫米打包执行，返回 <code>ok=true</code>。末端到目标位置的误差只有 0.1 毫米，抬完时左爪间距为 0.8 毫米。下一条消息里，模型判断硬币在抬升时滑落。</p><p>这两个读数测的是手。日志还缺一个关键的中间读数，闭合之后、抬升之前的夹距。仅凭末帧和模型的描述，很难区分一开始就没夹牢，还是抬到一半才掉。</p></div></section>
+  <section><div class="step">14–16</div><div><h3>拆成两段，先试提 25 毫米</h3><p>重新测量、调整抓取位姿后，Agent 先小幅试提，又上移 90 毫米。两段末尾的夹距都是 28.3 毫米。现在中间多了一个可以停下来检查的时刻。这次同时改了抓取位姿，无法把变化单独归功于分段。</p></div></section>
+  <section><div class="step">17–19</div><div><h3>回位，结束</h3><p>还剩 88 个动作。模型判断交接、对准投入口再回位的预算不够，选择回位，用掉 33 个动作。最后一次评估调用本身成功，模型自报失败，独立判定当时仍在等待。最终记录为 <code>fail</code>，部分得分 0.2。</p></div></section>
+</div>
+<p>如果只保留成功轨迹，这段“失败后改成小幅试提”的过程就没了。再看 RoboDojo 公开表按原顺序的前 30 局。16 局成功里有 11 局至少报过一次工具错误，14 局失败里也都报过错。把“出现过工具报错”当成整条剔除条件，在这个小样本里，16 条成功记录只能留下 5 条。</p>
+<p>回到投币。我想先做一次很短的回放。假如有编号 12 的事件开始前的模拟器快照，就从那里出发，固定动作和随机状态，不让模型重新推理，把闭合到抬升这一小段重放几次。逐帧对齐手、硬币、接触和评估器状态。先看原来的动作能不能复现原来的现象，再去改抬升速度或者插入一次检查。</p>
+<p>这一步还没做。公开的<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/0286d531c69037c3a23f25784cc010a58eb20375/videos/s0_l000_deposit_coin/head.mp4">头部录像</a>和<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/0286d531c69037c3a23f25784cc010a58eb20375/videos/s0_l000_deposit_coin/left_wrist.mp4">腕部录像</a>适合定位时段。要做上面的实验，还需要能恢复物理状态的快照和对应的控制输入。把录像倒回去看一遍，回答不了“换个动作会怎样”。</p>
+
+<h2 id="takeaways">一行日志能回答几个问题？</h2>
+<p>读到这里，我对“有一百万步轨迹”这种说法会多问一句。这里面有多少次，Agent 看到了一个新结果，而且还有机会据此改变下一步？</p>
+<p>一次日历搜索能返回五个候选。一次终端调用可以同时修改代码、执行程序、打印结果。一次机械臂调用可以包含闭合和抬升。即使每条记录都有时间戳，记录行数、动作次数和重新决策的机会也对不上。</p>
+<table><thead><tr><th>任务</th><th>保留什么，才能还原当时的决定</th><th>另查什么，才能判断结果</th></tr></thead>
+<tbody><tr><th scope="row">Work Agent</th><td>当时的日期、过滤条件、实际返回的候选和顺序</td><td>写入对象的 ID、前后日历差异、有没有误删</td></tr>
+<tr><th scope="row">CUA</th><td>操作前的屏幕、可访问性树、坐标和动作时间</td><td>界面变化、重启后的偏好值</td></tr>
+<tr><th scope="row">Code Agent</th><td>起始版本、读到的文件、命令及完整输出</td><td>实际补丁、测试集合版本、独立测试结果</td></tr>
+<tr><th scope="row">RUA</th><td>模型收到的视图、指令分段、夹距和剩余预算</td><td>物体位姿、接触、任务谓词和控制时钟</td></tr></tbody></table>
+<p>如果让我重新设计轨迹采集，我会把<strong>当时可见的信息</strong>和<strong>事后用于验证的信息</strong>分开存，用同一个事件编号和时间范围关联起来。前者决定能拿什么训练策略，后者决定能把结果查到多细。举个最直接的例子，仿真器知道硬币的精确位置，可以拿来给抓取打分。部署时模型若只有相机，就别在训练输入里悄悄把这个位置塞给它。</p>
+<p>开头问那条删错会议的轨迹能不能拿来做 SFT。我的答案是，最后那次删除不能当正例，<strong>删除之前的那一刻值得留下来。</strong></p>
+<p>把时间停在 11 月 30 日。日历接口返回了五场已经过去的会议。你不需要知道第 15 条记录是什么，就能判断眼前这五场都不该删。我会保留这个上下文，把下一步的训练目标写成“补上日期，再查一次”，明确标为人工修订，原始失败记录另存。要找真实的补查示范，往后翻五行就是 Akira 那一题。</p>
+<p>最值得留下的，恰好是第一次查错之后、按下删除之前的那一刻。</p>
+
+<h2 id="sources">数据与复算</h2>
+<p>本文比较不同记录方式能支持什么判断。样本有意选取，任务、模型、工具权限和步长均不统一，不能据此给四类 Agent 排名。所有分数沿用公开记录，本文另做了字段统计和日历检索复算。</p>
+<div class="notes">
+<p><strong>WorkBench</strong>　<a href="https://arxiv.org/abs/2405.00823">原论文</a> · <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/results/calendar/gpt-4_all_2024-03-21_14-57-26.csv#L52-L61">2024 原始日志</a> · <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/data/processed/tasks_and_outcomes/v1/calendar_tasks_and_outcomes.csv#L52-L61">v1 真值</a> · <a href="https://github.com/olly-styles/WorkBench/blob/49c7dfd00c03d384ec59ea57374f50b766aa5613/README.md#item-level-results">2026 评分说明</a>。筛选模板 <code>Cancel my next meeting with {name}</code>，2026 组取 <code>revisited_2026</code>，按官方 <code>correct</code> 和 <code>unwanted_side_effects</code> 统计。检索下界按会议结束时间判断，保留原查询的上界。两版评分规则有变化，文中没有按年份比较能力。</p>
+<p><strong>OSWorld</strong>　<a href="https://huggingface.co/datasets/markov-ai/computer-use/tree/65d787d1bbaff6c8ebb033d4480be42721526106">Markov AI 数据</a>取 train 的第 0 至 9 行，依次有 12、2、5、4、21、5、4、18、4、12 步。该数据集有成功筛选，不能估计总体成功率。<a href="https://huggingface.co/datasets/mlfoundations-cua-dev/osworld-trajectories/commit/ba28c76d1a943214f7b4464f6b1f073ae06cd778">另一份记录与截图元数据</a>取 <code>grpo_stage2/chrome/030eeff7…</code>，按步号比较相邻动作字符串和关联截图的完整 SHA-256。两套工具接口不同，12 和 31 不能直接比较效率。</p>
+<p><strong>SWE-bench Verified</strong>　两份 mini-SWE-agent 提交按题号连接 <code>_stats/calls.json</code> 与 <code>resolved.json</code>。Qwen3-Coder 480B A35B Instruct，框架 v1.0.0 的<a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/_stats/calls.json">调用</a>和<a href="https://github.com/SWE-bench-submissions/verified_20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct/blob/d92db6145a0ced5303bb4fe4478fe8466cd1d0d0/_stats/resolved.json">结果</a>。GPT-5 mini，框架 v1.7.0 的<a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/_stats/calls.json">调用</a>和<a href="https://github.com/SWE-bench-submissions/verified_20250807_mini-v1.7.0_gpt-5-mini/blob/8063faff7a5fe065d779336a77ee799faad41d2b/_stats/resolved.json">结果</a>。细读样本均为 <code>astropy__astropy-12907</code>。“调用”按模型 API 计，可包含多条 shell 命令。</p>
+<p><strong>RoboDojo</strong>　沿用 <a href="https://arxiv.org/abs/2612.41437">Robot-Use Agent</a> 这一称谓。实例来自 <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/tree/0286d531c69037c3a23f25784cc010a58eb20375">Agent as Policy 的仿真数据</a>，取 <code>robodojo/evaluated</code> 第 0 至 29 行，均为 layout 0，属于顺序样本。用 <code>tools.errors &gt; 0</code> 标记发生过报错的局，未完成调用不计为报错。<a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/blob/main/docs/SCHEMA.md">字段说明</a> · <a href="https://huggingface.co/datasets/Agent-as-Policy/agent-as-policy-sim/resolve/0286d531c69037c3a23f25784cc010a58eb20375/traces/s0_l000_deposit_coin.jsonl.gz">投币原始事件流</a>。事件编号从 0 开始，公开文字只用作模型自述。</p>
+<p><strong>复算脚本</strong>　<a href="./replicate.py" download>下载 replicate.py</a> · <a href="https://github.com/Xander23333/xander23333.github.io/blob/main/blog/posts/agent-trajectories/replicate.py">查看源码</a>。Python 3.10 以上运行 <code>python replicate.py</code>，从固定版本读取日历、逐题结果及代码轨迹。两组视觉数据使用脚本内列出的字段摘录，<code>--visual</code> 可离线复算这部分统计。脚本不运行模型或执行日志里的命令。</p>
+</div>
+      </div>
+      <a class="back" href="../../"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12H21M14 5L21 12L14 19"/></svg>全部文章</a>
+    </article>
+  </main>
+  <footer class="site-end frame"><small>© 2026 Xander Xu</small><a href="#top">回到顶部 ↑</a></footer>
+<script>
+(() => {
+  const control = document.getElementById('cutoff');
+  const cells = document.querySelectorAll('#orig i');
+  function recount() {
+    const k = Number(control.value);
+    let count = 0;
+    for (const cell of cells) {
+      const hit = Number(cell.dataset.pos) <= k;
+      cell.classList.toggle('hit', hit);
+      if (hit) count++;
+    }
+    document.getElementById('kval').textContent = String(k);
+    document.getElementById('hits').textContent = count + '/' + cells.length;
+  }
+  control.addEventListener('input', recount);
+  recount();
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link xmlns:atom="http://www.w3.org/2005/Atom" href="https://xander23333.github.io/blog/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>轨迹里到底有什么？——RUA CUA Code Agent Work Agent的轨迹对比分析</title>
+      <link>https://xander23333.github.io/blog/posts/agent-trajectories/</link>
+      <guid>https://xander23333.github.io/blog/posts/agent-trajectories/</guid>
+      <description>两次取消同一场会议，工具都返回成功，只有一次删对了。沿着四类 Agent 的公开轨迹，看看模型当时知道什么，动作改变了什么，最后又是谁判定任务完成。</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 +0800</pubDate>
+    </item>
+    <item>
       <title>当 Code Agent 接管软件工程，谁来提 Issue？</title>
       <link>https://xander23333.github.io/blog/posts/who-files-the-issue/</link>
       <guid>https://xander23333.github.io/blog/posts/who-files-the-issue/</guid>
